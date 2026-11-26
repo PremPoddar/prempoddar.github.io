@@ -12,4 +12,8 @@ describe('app cards', () => {
     expect(showcase).toContain('<a class="card-hit"');
     expect(showcase).toContain('.card-hit { position: absolute; inset: 0; z-index: 1; }');
   });
+
+  it('keeps the Open control in the accent colour', () => {
+    expect(showcase).toMatch(/\.actions a\.open \{[^}]*background: var\(--accent\)/);
+  });
 });
