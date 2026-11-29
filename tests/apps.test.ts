@@ -5,7 +5,12 @@ const showcase = readFileSync('src/components/AppShowcase.astro', 'utf8');
 
 describe('app cards', () => {
   it('opens the app site from the Open control', () => {
-    expect(showcase).toMatch(/<a class="open" href=\{d\.links\.site\}>Open \{d\.title\}/);
+    expect(showcase).toMatch(/<a class="open" href=\{d\.links\.site\} \{\.\.\.externalLink\(d\.links\.site\)\}>Open \{d\.title\}/);
+  });
+
+  it('sends off-site links to a new tab, safely', () => {
+    expect(showcase).toContain('externalLink(d.links.github)');
+    expect(showcase).not.toMatch(/rel="noopener"/);
   });
 
   it('keeps the whole card clickable', () => {

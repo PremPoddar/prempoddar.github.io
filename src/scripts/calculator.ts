@@ -3,6 +3,7 @@
 import { parseExpr, desugar, evaluate, MAX_INPUT } from '../lib/calculator/engine';
 import { compilePresses, MAX_PRESSES } from '../lib/calculator/compile';
 import { executePresses, type Press, type MachineName } from '../lib/calculator/machine';
+import { loadCalc, saveCalc } from '../lib/calculator/settings';
 import type { C } from '../lib/calculator/complex';
 
 const KEYS: Record<MachineName, { press: Press; label: string; hint: string }[]> = {
@@ -48,7 +49,6 @@ function parsePresses(text: string, allowed: Press[], labels: string[]): Press[]
 export function initCalculator(root: Document = document) {
   const section = root.querySelector<HTMLElement>('[data-calc]');
   if (!section) return;
-
   const stackOut = section.querySelector<HTMLElement>('[data-stack]')!;
   const depthOut = section.querySelector<HTMLElement>('[data-depth]')!;
   const tape = section.querySelector<HTMLElement>('[data-tape]')!;
@@ -57,6 +57,7 @@ export function initCalculator(root: Document = document) {
 
   let machine: MachineName = 'four';
   let presses: Press[] = [];
+  let persist = () => {}; // wired once the converter's fields exist
 
   function renderStack() {
     let stack: C[] = [];
@@ -82,6 +83,14 @@ export function initCalculator(root: Document = document) {
       }),
     );
     tape.scrollLeft = tape.scrollWidth;
+    persist();
+  }
+
+  function setMachine(next: MachineName) {
+    machine = next;
+    for (const t of section!.querySelectorAll<HTMLElement>('[data-machine]')) {
+      t.setAttribute('aria-pressed', String(t.dataset.machine === machine));
+    }
   }
 
   function press(p: Press) {
@@ -113,10 +122,7 @@ export function initCalculator(root: Document = document) {
       presses = [];
       renderStack();
     } else if (el.dataset.machine) {
-      machine = el.dataset.machine as MachineName;
-      for (const t of section.querySelectorAll<HTMLElement>('[data-machine]')) {
-        t.setAttribute('aria-pressed', String(t.dataset.machine === machine));
-      }
+      setMachine(el.dataset.machine as MachineName);
       presses = [];
       buildKeys();
       renderStack();
@@ -138,7 +144,6 @@ export function initCalculator(root: Document = document) {
   });
 
   buildKeys();
-  renderStack();
 
   // Load a sequence made by the converter: paste it under the machine it
   // was compiled for and run it to land on the same result here.
@@ -172,12 +177,28 @@ export function initCalculator(root: Document = document) {
   let steps: { press: Press; stack: C[] }[] = [];
   let frame = 0;
 
+  persist = () => saveCalc({ machine, presses, deg: degBox.checked, expr: input.value });
+
+  const restore = loadCalc();
+  if (restore.deg !== undefined) degBox.checked = restore.deg;
+  if (restore.expr) input.value = restore.expr;
+  if (restore.machine && restore.presses) {
+    setMachine(restore.machine);
+    presses = restore.presses;
+  }
+  buildKeys();
+  renderStack();
+
+  input.addEventListener('input', persist);
+  degBox.addEventListener('change', persist);
+
   for (const b of form.querySelectorAll<HTMLElement>('[data-ins]')) {
     b.addEventListener('click', () => {
+      const ins = b.dataset.ins!;
       const at = input.selectionStart ?? input.value.length;
-      input.value = input.value.slice(0, at) + b.dataset.ins + input.value.slice(input.selectionEnd ?? at);
+      input.value = input.value.slice(0, at) + ins + input.value.slice(input.selectionEnd ?? at);
       input.focus();
-      input.setSelectionRange(at + b.dataset.ins.length, at + b.dataset.ins.length);
+      input.setSelectionRange(at + ins.length, at + ins.length);
     });
   }
 

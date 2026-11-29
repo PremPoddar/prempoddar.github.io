@@ -41,7 +41,7 @@ export const items: Placement[] = [
 
 export const notes: Note[] = [
   { id: 'note-offline', text: 'LibreChat, Loadstone and Campfire all work with no internet at all.', x: 1980, y: 600, rotate: 3 },
-  { id: 'note-help', text: 'Drag to move around the desk. Pinch, or hold Ctrl and scroll, to zoom.', x: 1040, y: 570, rotate: -3, desktopOnly: true },
+  { id: 'note-help', text: 'Drag to move around the desk. Pinch, or hold Ctrl and scroll, to zoom. Show all fits the whole desk; List is the same thing as text.', x: 1000, y: 510, rotate: -3 },
   { id: 'note-caffeinate', text: 'Flip the switch. It really does keep this screen awake.', x: 380, y: 720, rotate: 4 },
 ];
 

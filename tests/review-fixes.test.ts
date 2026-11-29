@@ -61,3 +61,55 @@ describe('copy rules', () => {
     }
   });
 });
+
+describe('source contracts for the desk fixes', () => {
+  const read = (p: string) => readFileSync(p, 'utf8');
+
+  it('leaves a chat room without leaving links behind', () => {
+    const page = read('src/pages/tools/chat.astro');
+    const script = read('src/scripts/chat.ts');
+    expect(page).toContain('data-leave');
+    expect(page).toContain('type="button"');
+    expect(script).toContain('leaveBtn?.addEventListener');
+    expect(script).toContain('showLanding()');
+  });
+
+  it('sends every off-site link to a new tab through the one helper', () => {
+    for (const f of [
+      'src/components/AppShowcase.astro',
+      'src/pages/apps/[slug].astro',
+      'src/pages/resources.astro',
+      'src/pages/work/index.astro',
+      'src/pages/work/[slug].astro',
+      'src/pages/writing/[slug].astro',
+      'src/pages/resume.astro',
+    ]) {
+      expect(read(f), f).not.toMatch(/rel="noopener"/);
+      expect(read(f), f).toContain('externalLink');
+    }
+  });
+
+  it('puts the theme toggle in the account row, not the link list', () => {
+    const nav = read('src/components/Nav.astro');
+    const who = nav.slice(nav.indexOf('class="who"'), nav.indexOf('</div>', nav.indexOf('class="who"')));
+    expect(who).toContain('ThemeToggle');
+    expect(who).not.toContain('href="/apps/"');
+  });
+
+  it('fits the whole desk with fitAll, not the clamped fitView', () => {
+    const script = read('src/scripts/canvas.ts');
+    expect(script).toContain('fitAll(');
+    expect(script).not.toContain('fitView(');
+  });
+
+  it('keeps the list reachable from the skip link and a visible control', () => {
+    const page = read('src/pages/index.astro');
+    const desk = read('src/components/canvas/Workbench.astro');
+    expect(page).toContain('href="#list"');
+    expect(page).toContain('data-view="desk"');
+    expect(desk).toContain('data-view="list"');
+    const script = read('src/scripts/canvas.ts');
+    expect(script).toContain('onSkip');
+  });
+});
+

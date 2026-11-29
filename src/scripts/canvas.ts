@@ -1,13 +1,20 @@
 // Pan, zoom, rulers and strings for the homepage workbench. Only runs on wide screens;
 // phones get the plain stack of cards.
-import { homeView, fitScale, clampView, pan, zoomAt, wheelToZoomFactor, revealPan, keyToAction, MAX_SCALE, type View, type Rect } from '../lib/canvas/viewport';
+import { homeView, fitScale, fitAll, clampView, pan, zoomAt, wheelToZoomFactor, revealPan, keyToAction, MAX_SCALE, type View, type Rect } from '../lib/canvas/viewport';
 import { deskBounds } from '../data/canvas';
+import { loadView, saveView } from '../lib/canvas/persist';
 import { stringPath } from '../lib/canvas/strings';
 
 const UNIT = 24; // desk units per centimetre on the rulers
 const MAJOR = UNIT * 5;
 const KEY_STEP = 80;
 const KEEP = 200; // the desk can be dragged until only this many pixels of it are left on screen
+
+// A token read back as a canvas style, so the rulers follow the page theme.
+function cssVar(name: string, fallback: string): string {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value || fallback;
+}
 
 export function initWorkbench() {
   const root = document.querySelector<HTMLElement>('[data-workbench]');
@@ -38,6 +45,9 @@ function enable(root: HTMLElement): () => void {
   const zoomButtons = [...tools.querySelectorAll<HTMLButtonElement>('[data-zoom]')];
   let view: View = home();
   let frame = 0;
+  let record = false; // skip writes until the page has settled
+  // Rulers are canvas, so they cannot inherit a token. Read it once and redraw on resize.
+  let rulerInk = cssVar('--ruler-ink', '#56655b');
 
   function home(): View {
     const r = viewport.getBoundingClientRect();
@@ -70,6 +80,7 @@ function enable(root: HTMLElement): () => void {
     readout.value = `${Math.round(view.scale * 100)}%`;
     zoomButtons[0].disabled = view.scale <= minScale() + 0.001;
     zoomButtons[1].disabled = view.scale >= MAX_SCALE - 0.001;
+
     drawRuler(rulerX, 'x');
     drawRuler(rulerY, 'y');
   }
@@ -81,7 +92,37 @@ function enable(root: HTMLElement): () => void {
     }
     const { w, h } = size();
     view = clampView(next, deskBounds, w, h, KEEP);
+    if (record) saveView(view);
     if (!frame) frame = requestAnimationFrame(render);
+  }
+
+  // A #card-id deep link wins over the saved view: jump straight to that card.
+  function focusHash(): boolean {
+    // #brewlight and #card-brewlight both reach the card called brewlight.
+    const id = location.hash.slice(1).replace(/^card-/, "");
+    if (!id) return false;
+    const card = world.querySelector<HTMLElement>(`[data-card="${CSS.escape(id)}"]`);
+    if (!card) return false;
+    const { w, h } = size();
+    set(
+      {
+        x: w / 2 - (card.offsetLeft + card.offsetWidth / 2) * view.scale,
+        y: h / 2 - (card.offsetTop + card.offsetHeight / 2) * view.scale,
+        scale: view.scale,
+      },
+      true,
+    );
+    return true;
+  }
+
+  // Every card's resting spot, for the saved-view sanity check.
+  function cards(): Rect[] {
+    return [...world.querySelectorAll<HTMLElement>('[data-card]')].map((c) => ({
+      x: c.offsetLeft,
+      y: c.offsetTop,
+      w: c.offsetWidth,
+      h: c.offsetHeight,
+    }));
   }
 
   function drawRuler(c: HTMLCanvasElement, axis: 'x' | 'y') {
@@ -95,8 +136,8 @@ function enable(root: HTMLElement): () => void {
     const ctx = c.getContext('2d')!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = '#56655b';
-    ctx.fillStyle = '#56655b';
+    ctx.strokeStyle = rulerInk;
+    ctx.fillStyle = rulerInk;
     ctx.font = '10px "JetBrains Mono Variable", monospace';
     const length = axis === 'x' ? w : h;
     const offset = axis === 'x' ? view.x : view.y;
@@ -262,9 +303,54 @@ function enable(root: HTMLElement): () => void {
   }
 
   const tidy = tools.querySelector<HTMLButtonElement>('[data-tidy]')!;
+  const showAll = tools.querySelector<HTMLButtonElement>('[data-show-all]');
+  const toList = [...document.querySelectorAll<HTMLElement>('[data-view="list"]')];
+  const backBtn = document.querySelector<HTMLElement>('[data-view="desk"]');
+
+  function showList() {
+    document.documentElement.dataset.homeView = 'list';
+    const head = document.querySelector<HTMLElement>('#list h2');
+    head?.focus();
+    head?.scrollIntoView();
+  }
+
+  function showDesk() {
+    delete document.documentElement.dataset.homeView;
+    viewport.focus({ preventScroll: true });
+  }
+
+  // The list lives under the desk most of the time, so the skip link has to
+  // swap views before jumping. Without this it lands on a hidden section.
+  function onSkip(e: Event) {
+    if (!document.querySelector('#list')?.matches(':target')) {
+      e.preventDefault();
+      showList();
+    }
+  }
+
+  const skip = document.querySelector<HTMLElement>('.skip');
+  const onList = () => showList();
+  const onBack = (e: Event) => {
+    e.preventDefault();
+    showDesk();
+  };
   const onZoomButton = (e: Event) => zoomCentre((e.currentTarget as HTMLElement).dataset.zoom === 'in' ? 1.25 : 0.8);
   const onTidy = () => set(home(), true);
+  const onShowAll = () => {
+    const { w, h } = size();
+    set(fitAll(deskBounds, w, h, 24), true);
+  };
   const onResize = () => set(view);
+  // Rulers are canvas, so a theme change has to repaint them.
+  const onTheme = () => {
+    rulerInk = cssVar('--ruler-ink', '#56655b');
+    if (!frame) frame = requestAnimationFrame(render);
+  };
+  // /#list still opens the list, the same as it did when the list was :target.
+  const onHash = () => {
+    if (location.hash === '#list') showList();
+    else focusHash();
+  };
 
   viewport.addEventListener('pointerdown', onDown);
   viewport.addEventListener('pointermove', onMove);
@@ -279,15 +365,40 @@ function enable(root: HTMLElement): () => void {
   zoomButtons.forEach((b) => b.addEventListener('click', onZoomButton));
   tidy.addEventListener('click', onTidy);
   window.addEventListener('resize', onResize);
+  document.addEventListener('themechange', onTheme);
+  window.addEventListener('hashchange', onHash);
 
+  skip?.addEventListener('click', onSkip);
+  toList.forEach((b) => b.addEventListener('click', onList));
+  backBtn?.addEventListener('click', onBack);
+  showAll?.addEventListener('click', onShowAll);
   render();
   drawStrings();
+  // A deep link wins: #list, or a card. Then a view saved in this tab, then the tidy start.
+  if (location.hash === "#list") {
+    showList();
+    record = true;
+  } else if (focusHash()) record = true;
+  else {
+    const { w, h } = size();
+    const saved = loadView(cards(), w, h);
+    if (saved) {
+      view = clampView(saved, deskBounds, w, h, KEEP);
+      render();
+    }
+    record = true;
+  }
+
   document.fonts?.ready.then(() => {
     drawStrings();
-    set(home());
   });
 
   return () => {
+    skip?.removeEventListener('click', onSkip);
+    toList.forEach((b) => b.removeEventListener('click', onList));
+    backBtn?.removeEventListener('click', onBack);
+    showAll?.removeEventListener('click', onShowAll);
+    window.removeEventListener('hashchange', onHash);
     viewport.removeEventListener('pointerdown', onDown);
     viewport.removeEventListener('pointermove', onMove);
     viewport.removeEventListener('pointerup', onUp);
@@ -301,6 +412,7 @@ function enable(root: HTMLElement): () => void {
     zoomButtons.forEach((b) => b.removeEventListener('click', onZoomButton));
     tidy.removeEventListener('click', onTidy);
     window.removeEventListener('resize', onResize);
+    document.removeEventListener('themechange', onTheme);
     world.style.transform = '';
     tools.hidden = true;
     svg.replaceChildren();

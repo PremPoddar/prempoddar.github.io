@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --mat: #e5ebe3;
   --mat-line: #d2dbd1;
   --mat-major: #bccabd;
@@ -10,6 +11,26 @@
   --pen-soft: #dfe6fb;
   --note: #fbe96a;
   --note-ink: #3a3410;
+
+  /* Surfaces that used to be hard-coded white. */
+  --surface: #fff;
+  --surface-2: #f6f7f2;
+  --pegs: #e9e4d6;
+  --peg: #cbc3ae;
+  --rule: #cfe0f5;
+  --veil: #101411;
+  --bad: #a33;
+  --good: #256b3a;
+  --term-ink: #b8f5c9; /* terminal green on the ink panels */
+  --warn-ink: #6b3d00;
+  --string: #8a978d;
+  --ruler-ink: #56655b;
+  /* Label colour on a fixed brand accent. The accent never changes with the theme. */
+  --on-accent: #000;
+
+  /* Code blocks invert against the page. */
+  --code: #15201a;
+  --code-ink: #e7efe9;
 
   --sans: 'Archivo Variable', system-ui, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
@@ -24,4 +45,36 @@
 
   --lift: 0 1px 0 rgb(21 32 26 / 0.06), 0 6px 18px -6px rgb(21 32 26 / 0.18);
   --lift-high: 0 2px 0 rgb(21 32 26 / 0.06), 0 18px 40px -12px rgb(21 32 26 / 0.28);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --mat: #131a16;
+  --mat-line: #1c2620;
+  --mat-major: #29352d;
+  --paper: #1a231e;
+  --paper-edge: #2d3a32;
+  --ink: #e4ece6;
+  --muted: #9dab9f;
+  --pen: #8fb0ff;
+  --pen-soft: #22304a;
+  --note: #f2dc71;
+  --note-ink: #332d0b;
+
+  --surface: #1f2923;
+  --surface-2: #202a24;
+  --pegs: #232d26;
+  --peg: #3a453c;
+  --rule: #2b3f33;
+  --veil: #0b0f0c;
+  --bad: #ff8f80;
+  --good: #7fd0a0;
+  --string: #6d7b72;
+  --ruler-ink: #9dab9f;
+
+  --code: #0e1511;
+  --code-ink: #dfe8e1;
+
+  --lift: 0 1px 0 rgb(0 0 0 / 0.5), 0 6px 18px -6px rgb(0 0 0 / 0.55);
+  --lift-high: 0 2px 0 rgb(0 0 0 / 0.5), 0 18px 40px -12px rgb(0 0 0 / 0.7);
 }

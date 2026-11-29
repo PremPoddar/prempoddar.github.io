@@ -148,10 +148,10 @@ const palette = ['×', '÷', '^', '√', 'π', 'e', 'i', '(', ')', 'sin(', 'cos(
     border-radius: 12px; padding: 0.9rem; box-shadow: var(--lift);
   }
   .face { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
-    background: var(--ink); color: #b8f5c9; border-radius: 6px; padding: 0.8rem 1rem; }
+    background: var(--code); color: var(--term-ink); border-radius: 6px; padding: 0.8rem 1rem; }
   .display { font-family: var(--mono); font-size: var(--step-2); overflow-wrap: anywhere; min-height: 1.4em; }
   .depth { font-size: var(--step--1); opacity: 0.7; white-space: nowrap; }
-  .err { color: #a33; font-size: var(--step--1); margin: 0.4rem 0 0; }
+  .err { color: var(--bad); font-size: var(--step--1); margin: 0.4rem 0 0; }
   .tape {
     list-style: none; display: flex; gap: 0.3rem; overflow-x: auto; padding: 0.6rem 0.1rem;
     margin: 0; scrollbar-width: thin; min-height: 2.4rem; align-items: center;
@@ -212,7 +212,7 @@ const palette = ['×', '÷', '^', '√', 'π', 'e', 'i', '(', ')', 'sin(', 'cos(
   .toggle input { accent-color: var(--pen); }
   .palette { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.6rem; }
   .palette button {
-    min-height: 36px; border: 1px solid var(--paper-edge); background: var(--paper); border-radius: 3px;
+    min-height: 44px; border: 1px solid var(--paper-edge); background: var(--paper); border-radius: 3px;
     font-family: var(--mono); font-size: var(--step--1); cursor: pointer; padding: 0 0.5rem;
   }
   .seq { margin-top: 1rem; border: 1px dashed var(--mat-major); border-radius: 6px; padding: 0.8rem; }

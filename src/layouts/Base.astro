@@ -42,6 +42,20 @@ const image = new URL(ogImage, site.origin).href;
     <link rel="alternate" type="application/rss+xml" title={`${site.name}, writing`} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#e5ebe3" />
+    <script is:inline>
+      // Pick the theme before the first paint so there is no flash. A stored
+      // choice wins; with nothing stored the OS setting does.
+      (() => {
+        try {
+          const stored = localStorage.getItem('theme');
+          const dark = stored === 'dark' || (stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#131a16' : '#e5ebe3');
+        } catch {
+          // Private mode with storage blocked: stay on the light default.
+        }
+      })();
+    </script>
     <meta name="google-site-verification" content="W8fzQ8yXuCIAOU05BRlFMitbXawtlL_d0aXooERSyXY" />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />

@@ -16,7 +16,7 @@
 
 /* Code: a dark block with the file name on a tab. */
 .prose pre {
-  position: relative; background: var(--ink) !important; color: #e7efe9;
+  position: relative; background: var(--code) !important; color: var(--code-ink);
   padding: 1.1rem 1.25rem; border-radius: 12px; font-size: 0.86rem; line-height: 1.6;
   margin-left: calc(-1 * min(2rem, 4vw)); margin-right: calc(-1 * min(2rem, 4vw));
   box-shadow: 0 10px 30px -14px rgb(21 32 26 / 0.6);
@@ -24,11 +24,12 @@
 .prose pre[data-title]::before {
   content: attr(data-title); display: block;
   margin: -1.1rem -1.25rem 1rem; padding: 0.55rem 1.25rem;
-  background: #1f2b24; color: #c4cec7; font-family: var(--mono); font-size: 0.78rem;
+  background: color-mix(in srgb, var(--code) 90%, var(--code-ink)); color: color-mix(in srgb, var(--code-ink) 72%, transparent); font-family: var(--mono); font-size: 0.78rem;
   border-bottom: 2px solid var(--accent, var(--pen)); white-space: nowrap;
 }
 .prose pre code { font-variant-ligatures: none; background: none; padding: 0; font-size: inherit; }
-.prose :not(pre) > code { font-size: 0.86em; background: color-mix(in srgb, var(--accent, var(--pen)) 13%, white); padding: 0.1em 0.35em; border-radius: 5px; }
+/* Tint with the text colour so code stays readable on paper, on a note, and in dark mode. */
+.prose :not(pre) > code { font-size: 0.86em; background: color-mix(in srgb, currentColor 12%, transparent); padding: 0.1em 0.35em; border-radius: 5px; }
 .prose kbd {
   font-family: var(--sans); font-size: 0.85em; padding: 0.05em 0.45em; border-radius: 5px;
   border: 1px solid var(--mat-major); border-bottom-width: 2px; background: var(--paper);
@@ -70,8 +71,11 @@
 .diagram .soft { fill: var(--paper); stroke: var(--mat-major); stroke-width: 1.5; }
 .diagram .dark { fill: var(--ink); }
 .diagram .accent { fill: var(--accent, var(--pen)); }
-.diagram .accent-soft { fill: color-mix(in srgb, var(--accent, var(--pen)) 18%, white); stroke: var(--accent, var(--pen)); stroke-width: 1.5; }
+.diagram .accent-soft { fill: color-mix(in srgb, var(--accent, var(--pen)) 18%, var(--paper)); stroke: var(--accent, var(--pen)); stroke-width: 1.5; }
 .diagram .note { fill: var(--note); }
+/* The note stays yellow in both themes, so in dark mode it turns into a dim
+   amber so the light diagram text still reads on it. */
+[data-theme='dark'] .diagram .note { fill: color-mix(in srgb, var(--note) 18%, var(--paper)); }
 .diagram .line { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 .diagram .dash { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
 .diagram .accent-line { fill: none; stroke: var(--accent, var(--pen)); stroke-width: 2.5; }

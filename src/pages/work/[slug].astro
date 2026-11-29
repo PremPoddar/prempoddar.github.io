@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Page from '../../layouts/Page.astro';
 import Related from '../../components/Related.astro';
+import { externalLink } from '../../lib/external';
 import '../../styles/prose.css';
 
 export async function getStaticPaths() {
@@ -20,7 +21,7 @@ const d = job.data;
     <div><dt>Role</dt><dd>{d.role}</dd></div>
     <div><dt>When</dt><dd>{d.when}</dd></div>
     <div><dt>Where</dt><dd>{d.where}</dd></div>
-    {d.link && <div><dt>Live</dt><dd><a href={d.link}>{new URL(d.link).host}</a></dd></div>}
+    {d.link && <div><dt>Live</dt><dd><a href={d.link} {...externalLink(d.link)}>{new URL(d.link).host}</a></dd></div>}
   </dl>
   <p class="summary">{d.summary}</p>
   <article class="prose"><Content /></article>

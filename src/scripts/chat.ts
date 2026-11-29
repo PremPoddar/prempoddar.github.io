@@ -85,6 +85,7 @@ export function initChat() {
   const msgsList = $<HTMLElement>('[data-msgs]');
   const linkOut = $<HTMLElement>('[data-link]');
   const copyLinkBtn = $<HTMLButtonElement>('[data-copy-link]');
+  const leaveBtn = $<HTMLButtonElement>('[data-leave]');
   const compose = $<HTMLTextAreaElement>('[data-compose]');
   const composerBox = compose.closest('.composer') as HTMLElement;
   const fileInput = $<HTMLInputElement>('[data-file]');
@@ -194,6 +195,32 @@ export function initChat() {
   });
 
   copyLinkBtn.addEventListener('click', () => copyText(linkOut.textContent ?? '', copyLinkBtn, 'Copy link'));
+
+  // Leave the room: drop the peer connection and every local trace of the
+  // conversation, then put the landing form back so a new room can be made.
+  leaveBtn?.addEventListener('click', () => {
+    unsub?.();
+    unsub = null;
+    // The room may already be gone, and a failed leave must not block the reset.
+    void handle?.leave().catch(() => {});
+    handle = null;
+    code = '';
+    renderedRoom = '';
+    for (const url of fileUrls.values()) URL.revokeObjectURL(url);
+    fileUrls.clear();
+    for (const s of staged) if (s.url) URL.revokeObjectURL(s.url);
+    staged = [];
+    renderStaged();
+    msgsList.replaceChildren();
+    membersList.replaceChildren();
+    requestsBox.replaceChildren();
+    requestsBox.hidden = true;
+    codeInput.value = '';
+    compose.value = '';
+    createBtn.hidden = false;
+    joinBtn.classList.add('ghost');
+    showLanding();
+  });
 
   const send = () => {
     const raw = compose.value;

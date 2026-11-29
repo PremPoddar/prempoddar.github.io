@@ -69,6 +69,10 @@ const claims =
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
             <span class="lbl">Copy link</span>
           </button>
+          <button type="button" class="ctl leave" data-leave title="Leave the room and start over">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+            <span class="lbl">Leave room</span>
+          </button>
         </div>
       </div>
       <div class="requests" data-requests hidden></div>
@@ -111,7 +115,7 @@ const claims =
   .lede { color: var(--muted); max-width: 58ch; margin: 0.6rem 0 1.6rem; }
 
   .chatwrap { margin-top: 1rem; }
-  .err { color: #a33; font-size: var(--step--1); margin: 0 0 0.6rem; }
+  .err { color: var(--bad); font-size: var(--step--1); margin: 0 0 0.6rem; }
   .status {
     background: var(--note); color: var(--note-ink); padding: 0.5rem 0.7rem;
     border-radius: 4px; font-size: var(--step--1); margin: 0 0 0.6rem;
@@ -153,14 +157,22 @@ const claims =
     max-width: 14rem; font-family: var(--mono); font-size: var(--step--1); color: var(--muted);
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .bar .ctl { min-height: 40px; padding: 0.2rem 0.7rem; }
+  .bar .ctl { min-height: 44px; padding: 0.2rem 0.7rem; }
   .bar .copy-link {
     flex-direction: row; align-items: center; justify-content: center; gap: 0.4rem;
-    min-height: 38px; min-width: 7.7rem; padding: 0 0.95rem; border-radius: 999px;
+    min-height: 44px; min-width: 7.7rem; padding: 0 0.95rem; border-radius: 999px;
     background: var(--paper); color: var(--ink); border: 1px solid var(--ink);
     font: inherit; font-weight: 500; line-height: 1;
     transition: background-color 0.15s, color 0.15s, border-color 0.15s;
   }
+  .bar .leave {
+    display: flex; align-items: center; gap: 0.4rem;
+    min-height: 44px; padding: 0 0.85rem; border-radius: 999px;
+    background: var(--paper); color: var(--muted); border: 1px solid var(--paper-edge);
+    font: inherit; font-weight: 500;
+  }
+  .bar .leave:hover { color: var(--ink); border-color: var(--ink); }
+  .bar .leave svg { width: 1rem; height: 1rem; flex: none; }
   .bar .copy-link:hover { background: var(--mat); border-color: var(--ink); }
   .bar .copy-link.copied { background: var(--ink); border-color: var(--ink); color: var(--paper); }
   .bar .copy-link svg { width: 1rem; height: 1rem; flex: none; transform: translateY(0.14rem); }
@@ -174,7 +186,7 @@ const claims =
   .req-row { display: flex; align-items: center; gap: 0.5rem; margin: 0.4rem 0 0; }
   .req-row .name { flex: 1; overflow-wrap: anywhere; }
   .req-row button {
-    min-height: 34px; border-radius: 6px; font: inherit; font-size: var(--step--1); cursor: pointer;
+    min-height: 44px; border-radius: 6px; font: inherit; font-size: var(--step--1); cursor: pointer;
     padding: 0 0.7rem; border: 1px solid var(--ink); background: var(--ink); color: var(--paper);
   }
   .req-row button:hover { background: var(--pen); border-color: var(--pen); }
@@ -204,13 +216,13 @@ const claims =
   .msg p + p { margin-top: 0.35rem; }
   .codewrap { position: relative; max-width: min(38rem, 82%); }
   .codewrap pre {
-    font-family: var(--mono); font-size: var(--step--1); background: var(--ink); color: #b8f5c9;
+    font-family: var(--mono); font-size: var(--step--1); background: var(--code); color: var(--term-ink);
     padding: 0.6rem 4.2rem 0.6rem 0.7rem; border-radius: 6px; overflow-x: auto; margin: 0;
   }
   .codewrap pre code { font-family: inherit; color: inherit; background: none; padding: 0; }
   .codewrap .copy {
     position: absolute; top: 0.3rem; right: 0.3rem; font-family: var(--mono); font-size: 0.66rem;
-    background: rgba(255, 255, 255, 0.14); color: #b8f5c9; border: 1px solid rgba(255, 255, 255, 0.25);
+    background: color-mix(in srgb, var(--term-ink) 14%, transparent); color: var(--term-ink); border: 1px solid color-mix(in srgb, var(--term-ink) 32%, transparent);
     border-radius: 3px; cursor: pointer; padding: 0.1rem 0.4rem;
   }
   .filechip {
@@ -257,7 +269,7 @@ const claims =
     fill: none; stroke: var(--muted); stroke-width: 1.7;
     stroke-linecap: round; stroke-linejoin: round;
   }
-  .msg .ticks.read path { stroke: #34b7f1; }
+  .msg .ticks.read path { stroke: var(--pen); }
 
   .staged {
     list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem;
@@ -274,7 +286,7 @@ const claims =
     border: 0; background: none; font: inherit; cursor: pointer; color: var(--muted);
     padding: 0 0.25rem; min-height: 24px;
   }
-  .staged .drop:hover { color: #a33; }
+  .staged .drop:hover { color: var(--bad); }
   /* One compact bar: + attach, the message field, send. Shortcut details live
      in the tooltips so nothing here costs a line of chat height. */
   .compose-row { display: flex; gap: 0.45rem; align-items: flex-end; }

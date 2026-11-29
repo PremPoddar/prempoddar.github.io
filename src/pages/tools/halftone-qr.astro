@@ -264,12 +264,12 @@ const presets = [
     background: var(--paper);
   }
   .stage.is-transparent {
-    background-color: #fff;
+    background-color: var(--surface);
     background-image:
-      linear-gradient(45deg, #e3e8e0 25%, transparent 25%),
-      linear-gradient(-45deg, #e3e8e0 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #e3e8e0 75%),
-      linear-gradient(-45deg, transparent 75%, #e3e8e0 75%);
+      linear-gradient(45deg, color-mix(in srgb, var(--ink) 8%, var(--surface)) 25%, transparent 25%),
+      linear-gradient(-45deg, color-mix(in srgb, var(--ink) 8%, var(--surface)) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--ink) 8%, var(--surface)) 75%),
+      linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--ink) 8%, var(--surface)) 75%);
     background-size: 20px 20px;
     background-position: 0 0, 0 10px, 10px -10px, -10px 0;
   }
@@ -294,8 +294,8 @@ const presets = [
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   .status { min-height: 1.4em; margin: 0.5rem 0 0; font-size: var(--step--1); color: var(--muted); overflow-wrap: anywhere; }
-  .status.ok { color: #256b3a; }
-  .status.bad { color: #a33; }
+  .status.ok { color: var(--good); }
+  .status.bad { color: var(--bad); }
 
   .controls { display: grid; gap: 0.8rem; min-width: 0; }
   .group {
@@ -314,7 +314,7 @@ const presets = [
     text-transform: uppercase; color: var(--muted);
   }
   .count { font-size: 0.65rem; letter-spacing: 0; text-transform: none; }
-  .count.over { color: #a33; }
+  .count.over { color: var(--bad); }
   input[type="text"], textarea, select {
     width: 100%; min-height: 44px; border: 1px solid var(--mat-major); border-radius: 6px;
     background: var(--paper); color: var(--ink); font: inherit; padding: 0.5rem 0.6rem;
@@ -333,9 +333,9 @@ const presets = [
 
   .hint { color: var(--muted); font-size: 0.8rem; line-height: 1.45; margin: 0.5rem 0 0; }
   .hint.small { font-size: 0.76rem; margin-top: 0.8rem; }
-  .err { color: #a33; font-size: var(--step--1); margin: 0.4rem 0 0; }
+  .err { color: var(--bad); font-size: var(--step--1); margin: 0.4rem 0 0; }
   .warn {
-    color: #6b3d00; background: var(--note); font-size: 0.8rem; line-height: 1.4;
+    color: var(--warn-ink); background: var(--note); font-size: 0.8rem; line-height: 1.4;
     border-radius: 4px; padding: 0.45rem 0.6rem; margin: 0.6rem 0 0;
   }
   .warn:empty { display: none; }
@@ -383,7 +383,7 @@ const presets = [
   .preset[aria-pressed="true"] { border-color: var(--pen); box-shadow: 0 0 0 2px var(--pen-soft); }
   .swatch { display: block; height: 100%; border-radius: 2px; }
   .check {
-    display: flex; align-items: center; gap: 0.5rem; min-height: 36px;
+    display: flex; align-items: center; gap: 0.5rem; min-height: 44px;
     margin-top: 0.7rem; font-size: var(--step--1); cursor: pointer;
   }
   .check input { width: 1.1rem; height: 1.1rem; accent-color: var(--pen); }

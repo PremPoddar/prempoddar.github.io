@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { clampView, fitScale, homeView, zoomAt } from '../src/lib/canvas/viewport';
+import { clampView, fitAll, fitScale, homeView, zoomAt } from '../src/lib/canvas/viewport';
 
 const desk = { x: 0, y: 0, w: 2200, h: 1600 };
 
@@ -53,6 +53,23 @@ describe('fitScale', () => {
   it('never goes above 1 or below 0.2', () => {
     expect(fitScale(desk, 10000, 10000, 0)).toBe(1);
     expect(fitScale(desk, 100, 100, 0)).toBe(0.2);
+  });
+});
+
+describe('fitAll', () => {
+  it('centres the desk on screen', () => {
+    const v = fitAll(desk, 1440, 900, 24);
+    expect(v.x + (desk.x + desk.w / 2) * v.scale).toBeCloseTo(720);
+    expect(v.y + (desk.y + desk.h / 2) * v.scale).toBeCloseTo(450);
+    expect(v.scale).toBeCloseTo(fitScale(desk, 1440, 900, 24));
+  });
+
+  it('shows the whole desk on a short screen, unlike fitView', () => {
+    const v = fitAll(desk, 1440, 600, 24);
+    expect(v.scale).toBeLessThan(0.4);
+    expect((desk.x + desk.w) * v.scale + v.x).toBeLessThanOrEqual(1440 - 24 + 0.001);
+    expect((desk.y + desk.h) * v.scale + v.y).toBeLessThanOrEqual(600 - 24 + 0.001);
+    expect((desk.y + desk.h) * v.scale + v.y).toBeGreaterThanOrEqual(24 - 0.001);
   });
 });
 

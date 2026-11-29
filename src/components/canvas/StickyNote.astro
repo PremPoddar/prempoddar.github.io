@@ -20,7 +20,7 @@ const { id, text, x, y, rotate, desktopOnly } = Astro.props;
   .note::before {
     content: '';
     position: absolute; left: 50%; top: -9px; width: 64px; height: 20px; translate: -50% 0;
-    background: rgb(255 255 255 / 0.55); border: 1px solid rgb(0 0 0 / 0.05);
+    background: color-mix(in srgb, var(--paper) 55%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 5%, transparent);
   }
   .note { position: relative; }
   @media (min-width: 900px) {

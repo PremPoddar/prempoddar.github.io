@@ -16,6 +16,7 @@ import {
   type DitherMode,
 } from '../lib/halftone/render';
 import { containRect, coverRect, panFocus } from '../lib/halftone/crop';
+import { loadQr, saveQr } from '../lib/halftone/settings';
 
 const PREVIEW_SIZE = 720;
 const FRAME_SIZE = 240;
@@ -206,6 +207,45 @@ export function initHalftoneQr(): void {
   };
 
   let queued = false;
+
+  function persist(): void {
+    saveQr({
+      text: textEl.value,
+      ec: ecEl.value,
+      version: Number(versionEl.value),
+      quiet: quietEl.checked,
+      transparent: transparentEl.checked,
+      dither: ditherEl.value,
+      ink: inkEl.value,
+      paper: paperEl.value,
+      photoColours: photoEl.checked,
+      size: Number(sizeEl.value),
+    });
+  }
+
+  // Old storage may name an option this build no longer offers, such as version
+  // 99. Only apply a value the select actually has, or leave the select alone.
+  function offers(select: HTMLSelectElement, value: string): boolean {
+    return [...select.options].some((option) => option.value === value);
+  }
+
+  // Storage may be torn by a newer build, so every value is only applied when
+  // this page still offers it as a select option. The photo cannot be saved.
+  function restoreControls(): void {
+    const saved = loadQr();
+    if (saved.text) textEl.value = saved.text;
+    if (saved.ec && offers(ecEl, saved.ec)) ecEl.value = saved.ec;
+    if (saved.version !== undefined && offers(versionEl, String(saved.version))) {
+      versionEl.value = String(saved.version);
+    }
+    if (saved.quiet !== undefined) quietEl.checked = saved.quiet;
+    if (saved.transparent !== undefined) transparentEl.checked = saved.transparent;
+    if (saved.dither && offers(ditherEl, saved.dither)) ditherEl.value = saved.dither;
+    if (saved.ink) inkEl.value = saved.ink;
+    if (saved.paper) paperEl.value = saved.paper;
+    if (saved.photoColours !== undefined) photoEl.checked = saved.photoColours;
+    if (saved.size !== undefined && offers(sizeEl, String(saved.size))) sizeEl.value = String(saved.size);
+  }
 
   function scheduleRender(): void {
     if (queued) return;
@@ -850,6 +890,7 @@ export function initHalftoneQr(): void {
     }
   });
 
+  restoreControls();
   updateFitState();
   updateColourMode();
   state.source = makeSample();
@@ -857,4 +898,12 @@ export function initHalftoneQr(): void {
   state.sourceHeight = 900;
   drawFrame();
   render();
+
+  // A control change is the moment worth remembering. The photo stays out of it.
+  document.addEventListener('change', (event) => {
+    if ((event.target as Element).closest('[data-studio]')) persist();
+  });
+  document.addEventListener('input', (event) => {
+    if ((event.target as Element).matches('[data-ink], [data-paper]')) persist();
+  });
 }

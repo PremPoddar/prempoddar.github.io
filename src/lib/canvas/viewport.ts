@@ -69,6 +69,13 @@ export function fitScale(desk: Rect, vw: number, vh: number, padding: number): n
   return Math.min(1, Math.max(0.2, Math.min((vw - 2 * padding) / desk.w, (vh - 2 * padding) / desk.h)));
 }
 
+// The whole desk, centred at the fitScale zoom. Unlike fitView this can go below
+// MIN_SCALE, so short screens still see every card.
+export function fitAll(desk: Rect, vw: number, vh: number, padding: number): View {
+  const scale = fitScale(desk, vw, vh, padding);
+  return { x: vw / 2 - (desk.x + desk.w / 2) * scale, y: vh / 2 - (desk.y + desk.h / 2) * scale, scale };
+}
+
 // Let the desk move freely, but always leave at least `keep` pixels of it on screen.
 export function clampView(view: View, desk: Rect, vw: number, vh: number, keep: number): View {
   const axis = (pos: number, start: number, size: number, screen: number) => {

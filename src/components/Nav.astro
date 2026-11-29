@@ -1,4 +1,6 @@
 ---
+import ThemeToggle from './ThemeToggle.astro';
+
 const links = [
   { href: '/', label: 'Home' },
   { href: '/apps/', label: 'Apps' },
@@ -11,11 +13,14 @@ const links = [
 const path = Astro.url.pathname;
 ---
 <header class="topbar">
-  <a class="home" href="/">Prem Poddar</a>
+  <div class="who">
+    <a class="home" href="/">Prem Poddar</a>
+    <ThemeToggle />
+  </div>
   <nav aria-label="Main">
     <ul>
       {links.map((l) => (
-        <li><a href={l.href} aria-current={(l.href === '/' ? path === '/' : path.startsWith(l.href)) ? 'page' : undefined}>{l.label}</a></li>
+        <li><a href={l.href} aria-current={l.href === '/' ? (path === '/' ? 'page' : undefined) : (path.startsWith(l.href) ? 'page' : undefined)}>{l.label}</a></li>
       ))}
     </ul>
   </nav>
@@ -26,6 +31,7 @@ const path = Astro.url.pathname;
     display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
     max-width: 74rem; margin: 0 auto; padding: 1.1rem 1rem;
   }
+  .who { display: flex; align-items: center; gap: 0.6rem; }
   .home { font-weight: 750; font-stretch: 118%; color: var(--ink); text-decoration: none; font-size: 1.05rem; }
   ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
   nav a {
@@ -35,16 +41,15 @@ const path = Astro.url.pathname;
   nav a:hover { background: var(--paper); }
   nav a[aria-current='page'] { background: var(--ink); color: var(--paper); }
 
-  /* Phones: name on its own line, all six links on one row underneath. On the narrowest
-     phones the row scrolls sideways instead of wrapping. */
+  /* Phones: the name and theme toggle on one row, links in a four column grid
+     underneath. Every link gets a full tap target, nothing scrolls sideways. */
   @media (max-width: 40rem) {
-    /* nowrap: wrapping in a column lets the link row widen the page instead of
-       scrolling inside the nav. */
-    .topbar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0.6rem; padding: 0.9rem 1rem 0.6rem; }
-    nav { min-width: 0; overflow-x: auto; scrollbar-width: none; margin: 0 -0.25rem; }
-    nav::-webkit-scrollbar { display: none; }
-    ul { flex-wrap: nowrap; justify-content: space-between; gap: 0; }
-    nav a { padding: 0.45rem clamp(0.3rem, 1.6vw, 0.6rem); font-size: clamp(0.8rem, 3.6vw, 0.9rem); white-space: nowrap; }
+    .topbar { flex-direction: column; align-items: stretch; gap: 0.55rem; padding: 0.9rem 1rem 0.6rem; }
+    ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.15rem 0.35rem; }
+    nav a {
+      display: flex; align-items: center; min-height: 44px; padding: 0 0.35rem;
+      font-size: clamp(0.85rem, 3.4vw, 1rem);
+    }
     nav a:hover { background: transparent; }
     nav a[aria-current='page']:hover { background: var(--ink); }
   }

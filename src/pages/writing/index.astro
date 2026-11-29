@@ -95,7 +95,7 @@ const filters = [
   .filters { display: inline-flex; padding: 0.25rem; gap: 0.2rem; background: var(--paper); border: 1px solid var(--paper-edge); border-radius: 999px; }
   .filters button {
     font: inherit; font-size: 0.92rem; border: 0; background: transparent; color: var(--ink);
-    padding: 0.35rem 0.9rem; border-radius: 999px; cursor: pointer;
+    min-height: 44px; padding: 0.35rem 0.9rem; border-radius: 999px; cursor: pointer;
   }
   .filters button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
   .rss {
@@ -117,7 +117,7 @@ const filters = [
     background: var(--paper); border: 1px solid var(--paper-edge); border-radius: 14px; overflow: hidden;
     box-shadow: var(--lift-high); margin-bottom: 2.6rem; border-top: 6px solid var(--accent);
   }
-  .lead .cover { width: 100%; height: 100%; min-height: 18rem; object-fit: cover; display: block; background: color-mix(in srgb, var(--accent) 20%, #101411); }
+  .lead .cover { width: 100%; height: 100%; min-height: 18rem; object-fit: cover; display: block; background: color-mix(in srgb, var(--accent) 20%, var(--veil)); }
   .lead .text { padding: clamp(1.4rem, 4vw, 2.6rem); display: grid; gap: 0.9rem; align-content: center; }
   .app { display: flex; align-items: center; gap: 0.55rem; margin: 0; font-weight: 650; font-size: 0.95rem; }
   .app img { border-radius: 8px; }
@@ -128,7 +128,7 @@ const filters = [
   .grid .post { position: relative; display: grid; grid-template-rows: auto 1fr; }
   .tab {
     justify-self: start; display: flex; align-items: center; gap: 0.45rem; margin: 0;
-    background: var(--accent); color: #fff; font-weight: 650; font-size: 0.85rem;
+    background: var(--accent); color: var(--on-accent); font-weight: 650; font-size: 0.85rem;
     padding: 0.35rem 0.9rem 0.3rem 0.45rem; border-radius: 10px 10px 0 0;
   }
   .tab img { border-radius: 5px; background: #fff; }
@@ -137,7 +137,7 @@ const filters = [
     border-radius: 0 12px 12px 12px; box-shadow: var(--lift); padding: 1rem 1.2rem 1.2rem;
     display: grid; gap: 0.6rem; align-content: start;
   }
-  .thumb { width: 100%; aspect-ratio: 16 / 8; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 0.3rem; background: color-mix(in srgb, var(--accent) 20%, #101411); }
+  .thumb { width: 100%; aspect-ratio: 16 / 8; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 0.3rem; background: color-mix(in srgb, var(--accent) 20%, var(--veil)); }
   .grid h2 { font-size: var(--step-1); line-height: 1.2; }
   @media (hover: hover) {
     .grid .post .sheet, .lead { transition: box-shadow 200ms, translate 200ms; }

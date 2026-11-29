@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Page from '../layouts/Page.astro';
 import { resume } from '../data/resume';
 import { site } from '../data/site';
+import { externalLink } from '../lib/external';
 import { byOrder } from '../lib/content';
 
 const apps = byOrder(await getCollection('apps'));
@@ -15,8 +16,8 @@ const apps = byOrder(await getCollection('apps'));
       <p class="contact">
         <span>{site.location}</span>
         <a href={`mailto:${site.email}`}>{site.email}</a>
-        <a href={site.links.github}>GitHub</a>
-        <a href={site.links.linkedin}>LinkedIn</a>
+        <a href={site.links.github} {...externalLink(site.links.github)}>GitHub</a>
+        <a href={site.links.linkedin} {...externalLink(site.links.linkedin)}>LinkedIn</a>
       </p>
     </div>
     <a class="pdf" href="/resume/prem-poddar-resume.pdf" download>Download the PDF</a>
@@ -30,7 +31,7 @@ const apps = byOrder(await getCollection('apps'));
       <div class="job">
         <p class="when">{job.when}</p>
         <div>
-          <h3><a href={job.href}>{job.role}</a></h3>
+          <h3><a href={job.href} {...externalLink(job.href)}>{job.role}</a></h3>
           <p class="org">{job.org}</p>
           <p class="note">{job.note}</p>
           <ul>{job.points.map((p) => <li>{p}</li>)}</ul>
@@ -43,7 +44,7 @@ const apps = byOrder(await getCollection('apps'));
     <h2>Apps</h2>
     <ul class="apps">
       {apps.map((a) => (
-        <li><a href={a.data.links.site}>{a.data.title}</a><span>{a.data.tagline}</span></li>
+        <li><a href={a.data.links.site} {...externalLink(a.data.links.site)}>{a.data.title}</a><span>{a.data.tagline}</span></li>
       ))}
     </ul>
   </section>

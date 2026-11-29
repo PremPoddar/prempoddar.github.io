@@ -10,6 +10,8 @@ import CaffeinateCard from './cards/CaffeinateCard.astro';
 import BrewlightCard from './cards/BrewlightCard.astro';
 import DuetCard from './cards/DuetCard.astro';
 import { zones, items, notes, links, startBounds } from '../../data/canvas';
+import { externalLink } from '../../lib/external';
+import ThemeToggle from '../ThemeToggle.astro';
 import { site } from '../../data/site';
 import { publishedPosts, byOrder } from '../../lib/content';
 import { resolveStrings } from '../../lib/canvas/strings';
@@ -50,6 +52,8 @@ function app(id: string): CollectionEntry<'apps'> {
     <output data-zoom-readout aria-label="Zoom level">100%</output>
     <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
     <button type="button" class="tidy" data-tidy>Tidy up</button>
+    <button type="button" class="show-all" data-show-all title="Fit the whole desk on screen">Show all</button>
+    <button type="button" class="to-list" data-view="list">List</button>
   </div>
 
   <div class="viewport" data-viewport tabindex="0" aria-label="Workbench. Drag or use the arrow keys to move around, plus and minus to zoom, 0 to tidy up.">
@@ -129,7 +133,7 @@ function app(id: string): CollectionEntry<'apps'> {
         <p class="sum">Sites, guides and tools I'd point a friend to, each with a line on why.</p>
         <ul class="pegs">
           {boardTools.map((t) => (
-            <li><a href={t.data.url} title={t.data.name}><img src={`/toolbox/${t.id}.png`} alt={t.data.name} width="36" height="36" loading="lazy" /></a></li>
+            <li><a href={t.data.url} title={t.data.name} {...externalLink(t.data.url)}><img src={`/toolbox/${t.id}.png`} alt={t.data.name} width="36" height="36" loading="lazy" /></a></li>
           ))}
         </ul>
         <p><a href="/resources/">Open the resources ({tools.length} picks)</a></p>
@@ -166,6 +170,7 @@ function app(id: string): CollectionEntry<'apps'> {
     <a href="/tools/">Tools</a>
     <a href="/resources/">Resources</a>
     <a href="/resume/">Resume</a>
+    <ThemeToggle tone="ink" />
   </nav>
 </div>
 
@@ -201,7 +206,7 @@ function app(id: string): CollectionEntry<'apps'> {
     :global(.js) .world :global(.zone), :global(.js) .strings { display: block; }
     :global(.js) .stack-heading { display: none; }
     :global(.js) .strings { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
-    :global(.js) .ruler { display: block; position: absolute; z-index: 5; background: rgb(253 253 251 / 0.88); pointer-events: none; }
+    :global(.js) .ruler { display: block; position: absolute; z-index: 5; background: color-mix(in srgb, var(--paper) 88%, transparent); pointer-events: none; }
     :global(.js) .ruler-x { left: 0; top: 0; width: 100%; height: 24px; border-bottom: 1px solid var(--mat-major); }
     :global(.js) .ruler-y { left: 0; top: 0; width: 24px; height: 100%; border-right: 1px solid var(--mat-major); }
     :global(.js) .tools:not([hidden]) {
@@ -213,20 +218,34 @@ function app(id: string): CollectionEntry<'apps'> {
     .tools button:disabled { opacity: 0.35; cursor: default; background: transparent; }
     .tools .tidy { font-size: var(--step--1); padding: 0 0.8rem; background: var(--ink); color: var(--paper); }
     .tools .tidy:hover { background: var(--pen); }
+    .tools .show-all, .tools .to-list {
+      font: inherit; font-size: var(--step--1); border: 0; background: transparent; color: var(--ink);
+      height: 2rem; padding: 0 0.7rem; border-radius: 999px; cursor: pointer;
+    }
+    .tools .show-all:hover, .tools .to-list:hover { background: var(--mat); }
+    .tools .to-list { border: 1px solid var(--paper-edge); }
+    .tools .to-list:hover { border-color: var(--mat-major); }
     .tools output { font-size: 0.8rem; min-width: 3.2rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); }
   }
 
   .pill {
-    position: fixed; z-index: 10; left: 50%; bottom: 18px; translate: -50% 0;
+    position: fixed; z-index: 10; left: 0; right: 0; bottom: 18px; margin-inline: auto; width: fit-content;
     display: flex; gap: 0.15rem; padding: 0.3rem; border-radius: 999px;
-    background: var(--ink); box-shadow: var(--lift-high); max-width: calc(100vw - 24px); overflow-x: auto;
+    background: var(--veil); box-shadow: var(--lift-high); max-width: calc(100vw - 24px); overflow-x: auto;
   }
-  .pill a { color: var(--paper); text-decoration: none; padding: 0.45rem 0.85rem; border-radius: 999px; font-size: var(--step--1); white-space: nowrap; }
+  .pill a {
+    color: var(--code-ink); text-decoration: none; padding: 0.45rem 0.85rem; border-radius: 999px;
+    font-size: var(--step--1); white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center;
+  }
   .pill a:hover, .pill a:focus-visible { background: rgb(255 255 255 / 0.14); }
-  @media (max-width: 480px) { .pill a { padding: 0.45rem 0.55rem; font-size: 0.8rem; } }
+  /* Phones: the links wrap onto two rows so nothing is cut off and no sideways scroll. */
+  @media (max-width: 30rem) {
+    .pill { flex-wrap: wrap; justify-content: center; overflow-x: hidden; border-radius: 22px; row-gap: 0.1rem; }
+    .pill a { padding: 0.45rem 0.55rem; font-size: 0.8rem; }
+  }
 
   /* Strings */
-  .strings :global(path) { fill: none; stroke: #8a978d; stroke-width: 1.6; stroke-dasharray: 2 5; stroke-linecap: round; }
+  .strings :global(path) { fill: none; stroke: var(--string); stroke-width: 1.6; stroke-dasharray: 2 5; stroke-linecap: round; }
   .strings :global(circle) { fill: var(--pen); }
 
   /* Card contents */
@@ -241,11 +260,11 @@ function app(id: string): CollectionEntry<'apps'> {
   .world :global(.card-name .lead) { font-size: var(--step-1); line-height: 1.4; margin: 1rem 0 0.6rem; }
   .world :global(.card-name .sub) { color: var(--muted); margin: 0 0 1.2rem; font-size: 0.97rem; }
   .world :global(.actions) { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 0; }
-  .world :global(.btn) { display: inline-block; padding: 0.55rem 1rem; border-radius: 999px; background: var(--pen); color: #fff; text-decoration: none; font-size: 0.95rem; }
+  .world :global(.btn) { display: inline-block; padding: 0.55rem 1rem; border-radius: 999px; background: var(--pen); color: var(--paper); text-decoration: none; font-size: 0.95rem; }
   .world :global(.btn:hover) { background: var(--ink); }
   .world :global(.btn.ghost) { background: transparent; color: var(--ink); border: 1px solid var(--mat-major); }
 
-  .world :global(.card-contact) { border-radius: 4px; background: #fff; }
+  .world :global(.card-contact) { border-radius: 4px; background: var(--surface); }
   .world :global(.cname) { margin: 0; font-weight: 750; font-stretch: 120%; }
   .world :global(.ctitle) { margin: 0 0 0.7rem; color: var(--muted); font-size: var(--step--1); }
   .world :global(.card-contact ul) { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.2rem; font-size: 0.92rem; }
@@ -255,20 +274,22 @@ function app(id: string): CollectionEntry<'apps'> {
   .world :global(.app-head img) { border-radius: 11px; flex: none; }
   .world :global(.tag) { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.3; }
 
-  .world :global(.card-dark) { background: #1c211e; color: #e6ece7; border-color: #2c332e; }
-  .world :global(.card-dark h3 a) { color: #fff; }
-  .world :global(.card-dark .tag) { color: #a9b5ac; }
+  .world :global(.card-dark) { background: var(--veil); color: var(--code-ink); border-color: color-mix(in srgb, var(--veil) 82%, var(--paper)); }
+  .world :global(.card-dark h3 a) { color: var(--code-ink); }
+  .world :global(.card-dark .tag) { color: color-mix(in srgb, var(--code-ink) 60%, transparent); }
+  /* The dark card keeps its own ink in both themes, so muted text needs a lighter tint. */
+  .world :global(.card-dark .platforms li) { color: color-mix(in srgb, var(--code-ink) 80%, transparent); border-color: color-mix(in srgb, var(--code-ink) 26%, transparent); }
 
   .world :global(.card-index) {
     border-radius: 3px;
-    background-color: #fff;
-    background-image: repeating-linear-gradient(transparent 0 25px, #cfe0f5 25px 26px);
+    background-color: var(--surface);
+    background-image: repeating-linear-gradient(transparent 0 25px, var(--rule) 25px 26px);
     background-position: 0 0.6rem;
   }
-  .world :global(.card-index .kicker) { border-bottom: 2px solid #e64f4f; padding-bottom: 0.45rem; margin: 0 -1.2rem 0.6rem; padding-inline: 1.2rem; }
+  .world :global(.card-index .kicker) { border-bottom: 2px solid var(--bad); padding-bottom: 0.45rem; margin: 0 -1.2rem 0.6rem; padding-inline: 1.2rem; }
   .world :global(.card-index .when) { margin: 0.3rem 0 0; color: var(--muted); font-size: var(--step--1); }
 
-  .world :global(.card-board) { background: #f6f7f2; }
+  .world :global(.card-board) { background: var(--surface-2); }
   .world :global(.card-repo .kicker) {
     display: block; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em;
     color: var(--muted); margin: 0 0 0.3rem;
@@ -284,11 +305,11 @@ function app(id: string): CollectionEntry<'apps'> {
   .world :global(.card-repo:hover) { border-color: var(--pen); }
   .world :global(.pegs) {
     list-style: none; padding: 0.8rem; margin: 0 0 0.8rem; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem;
-    background-color: #e9e4d6;
-    background-image: radial-gradient(#cbc3ae 2px, transparent 2.5px);
+    background-color: var(--pegs);
+    background-image: radial-gradient(var(--peg) 2px, transparent 2.5px);
     background-size: 14px 14px; border-radius: 6px;
   }
-  .world :global(.pegs img) { display: block; width: 36px; height: 36px; border-radius: 8px; background: #fff; box-shadow: 0 2px 4px rgb(0 0 0 / 0.15); }
+  .world :global(.pegs img) { display: block; width: 36px; height: 36px; border-radius: 8px; background: var(--surface); box-shadow: 0 2px 4px rgb(0 0 0 / 0.15); }
   .world :global(.card-about p) { font-size: 0.95rem; margin: 0.5rem 0; }
   .world :global(.card-about .actions a) { font-size: 0.95rem; }
   .world :global(.card-writing) { border-left: 4px solid var(--pen); }

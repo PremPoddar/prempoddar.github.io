@@ -6,6 +6,7 @@ import Related from '../../components/Related.astro';
 import JsonLd from '../../components/JsonLd.astro';
 import { softwareApplicationSchema } from '../../lib/seo';
 import { site } from '../../data/site';
+import { externalLink } from '../../lib/external';
 import '../../styles/prose.css';
 
 export async function getStaticPaths() {
@@ -30,9 +31,9 @@ const canonical = new URL(Astro.url.pathname, site.origin).href;
   </header>
   <p class="summary">{d.summary}</p>
   <ul class="links">
-    <li><a class="primary" href={d.links.site}>Visit the {d.title} site</a></li>
-    {d.links.store && <li><a href={d.links.store}>Get it on Google Play</a></li>}
-    <li><a href={d.links.github}>Source on GitHub</a></li>
+    <li><a class="primary" href={d.links.site} {...externalLink(d.links.site)}>Visit the {d.title} site</a></li>
+    {d.links.store && <li><a href={d.links.store} {...externalLink(d.links.store)}>Get it on Google Play</a></li>}
+    <li><a href={d.links.github} {...externalLink(d.links.github)}>Source on GitHub</a></li>
   </ul>
   {d.screenshots.map((s) => (
     <img class="shot" src={s} alt={`Screens from ${d.title}`} loading="lazy" />
@@ -49,7 +50,7 @@ const canonical = new URL(Astro.url.pathname, site.origin).href;
   .tagline { margin: 0.1rem 0 0.5rem; color: var(--muted); }
   .summary { font-size: var(--step-1); line-height: 1.45; margin: 1.6rem 0 1rem; max-width: 40ch; }
   .links { display: flex; flex-wrap: wrap; gap: 0.6rem; list-style: none; padding: 0; margin: 0 0 1.6rem; }
-  .links a { display: inline-block; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid var(--mat-major); text-decoration: none; font-size: 0.95rem; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid var(--mat-major); text-decoration: none; font-size: 0.95rem; }
   .links a.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .shot { display: block; width: 100%; border-radius: 10px; border: 1px solid var(--paper-edge); margin-bottom: 1rem; }
 </style>

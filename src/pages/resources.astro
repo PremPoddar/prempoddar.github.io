@@ -5,6 +5,7 @@ import Page from '../layouts/Page.astro';
 import { RESOURCE_CATEGORIES } from '../content.config';
 import { groupByCategory, type Resource } from '../lib/resources';
 import { site } from '../data/site';
+import { externalLink } from '../lib/external';
 
 const entries = await getCollection('resources');
 const resources: Resource[] = entries.map((e) => ({ id: e.id, ...e.data }));
@@ -43,7 +44,7 @@ const host = (url: string) => new URL(url).host.replace(/^www\./, '');
             <li data-tool={r.id} data-cat={r.category} data-tags={r.tags.join('|')} data-hay={[r.name, r.why, host(r.url), ...r.tags].join(' ').toLowerCase()}>
               {src ? <img src={src} alt="" width="32" height="32" loading="lazy" /> : <span class="letter" aria-hidden="true">{r.name[0]}</span>}
               <div>
-                <a href={r.url} rel="noopener">{r.name}</a>
+                <a href={r.url} {...externalLink(r.url)}>{r.name}</a>
                 <span class="host">{host(r.url)}</span>
                 <p>{r.why}</p>
                 <ul class="t">{r.tags.map((tag) => <li>{tag}</li>)}</ul>
@@ -69,12 +70,12 @@ const host = (url: string) => new URL(url).host.replace(/^www\./, '');
   .controls { display: grid; gap: 0.7rem; margin-bottom: 0.6rem; }
   .controls[hidden] { display: none; }
   input[type='search'] {
-    width: 100%; font: inherit; padding: 0.7rem 1rem; border-radius: 10px; border: 1px solid var(--mat-major);
+    width: 100%; font: inherit; min-height: 44px; padding: 0.7rem 1rem; border-radius: 10px; border: 1px solid var(--mat-major);
     background: var(--paper); color: var(--ink);
   }
   .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .chips button {
-    font: inherit; font-size: var(--step--1); padding: 0.25rem 0.75rem; border-radius: 999px; cursor: pointer;
+    font: inherit; font-size: var(--step--1); min-height: 44px; padding: 0.25rem 0.85rem; border-radius: 999px; cursor: pointer;
     border: 1px solid var(--mat-major); background: var(--paper); color: var(--ink);
   }
   .chips.tags button { font-size: 0.8rem; color: var(--muted); }
@@ -84,7 +85,7 @@ const host = (url: string) => new URL(url).host.replace(/^www\./, '');
   section[hidden] { display: none; }
   h2 { font-size: var(--step-1); margin-bottom: 0.8rem; }
   .tools { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: 0.8rem; }
-  .tools > li { display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.9rem 1rem; border: 1px solid var(--paper-edge); border-radius: 12px; background: #fff; }
+  .tools > li { display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.9rem 1rem; border: 1px solid var(--paper-edge); border-radius: 12px; background: var(--surface); }
   .tools > li[hidden] { display: none; }
   .tools img, .letter { width: 32px; height: 32px; border-radius: 8px; flex: none; }
   .letter { display: grid; place-items: center; background: var(--pen-soft); color: var(--pen); font-weight: 750; }

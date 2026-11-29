@@ -1,0 +1,68 @@
+---
+interface Props {
+  tone?: 'paper' | 'ink';
+}
+const { tone = 'paper' } = Astro.props;
+const cls = tone === 'ink' ? 'theme on-dark' : 'theme';
+---
+<button
+  type="button"
+  class={cls}
+  data-theme-toggle
+  aria-label="Switch colour theme"
+  title="Light, dark, or follow the system"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 3v18" fill="currentColor" /></svg>
+</button>
+
+<script>
+  import { readTheme, resolveTheme, nextTheme, THEME_KEY, type Theme } from '../scripts/theme';
+
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')];
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const read = () => readTheme(localStorage.getItem(THEME_KEY));
+  let theme: Theme = read();
+
+  const apply = () => {
+    const dark = resolveTheme(theme, system.matches) === 'dark';
+    if (dark) document.documentElement.dataset.theme = 'dark';
+    else delete document.documentElement.dataset.theme;
+    document.dispatchEvent(new CustomEvent('themechange', { detail: dark ? 'dark' : 'light' }));
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', dark ? '#131a16' : '#e5ebe3');
+    for (const button of buttons) {
+      button.dataset.mode = theme;
+      button.setAttribute('aria-label', `Colour theme: ${theme}. Switch to ${nextTheme(theme)}.`);
+    }
+  };
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      theme = nextTheme(read());
+      if (theme === 'system') localStorage.removeItem(THEME_KEY);
+      else localStorage.setItem(THEME_KEY, theme);
+      apply();
+    });
+  }
+
+  system.addEventListener('change', () => {
+    if (theme === 'system') apply();
+  });
+  apply();
+</script>
+
+<style>
+  .theme {
+    display: grid; place-items: center; width: 44px; height: 36px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--paper-edge); background: var(--paper); color: var(--ink); padding: 0; flex: none;
+  }
+  .theme:hover { border-color: var(--ink); }
+  .theme svg { width: 1.1rem; height: 1.1rem; }
+  .theme[data-mode='dark'] { background: var(--ink); color: var(--paper); }
+  /* In the dark desk pill the paper colours would vanish, so the pill passes ink. */
+  .theme.on-dark { border-color: color-mix(in srgb, var(--code-ink) 34%, transparent); background: transparent; color: var(--code-ink); }
+  .theme.on-dark:hover { border-color: var(--code-ink); }
+  .theme.on-dark[data-mode='dark'] { background: var(--code-ink); color: var(--veil); }
+  @media (max-width: 40rem) { .theme { height: 44px; } }
+</style>
