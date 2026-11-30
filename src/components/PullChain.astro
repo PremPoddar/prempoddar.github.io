@@ -66,9 +66,37 @@ interface Props {
     function toggle() {
       const next: 'light' | 'dark' = isDark() ? 'light' : 'dark';
       swing();
-      // The view transition freezes the old page as an afterimage on some
-      // devices, so change the theme directly until that is fixed.
-      apply(next);
+      // On phones the view transition can leave the old page frozen as an
+      // afterimage, so change the theme directly there. Desktop keeps the wipe.
+      const onPhone = matchMedia('(max-width: 40rem)').matches || matchMedia('(pointer: coarse)').matches;
+      if (!document.startViewTransition || reduce.matches || onPhone) {
+        apply(next);
+        return;
+      }
+      const b = bead.getBoundingClientRect();
+      const x = b.left + b.width / 2;
+      const y = b.top + b.height / 2;
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      const vt = document.startViewTransition(() => apply(next));
+      vt.ready.then(() => {
+        // The original wipe: a circle opens from the bead and reveals the new page.
+        root.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+          { duration: 650, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)', fill: 'forwards' },
+        );
+        // The new page starts half transparent and fades to solid as the circle
+        // grows, so the site behind shows through instead of a hard cut.
+        root.animate(
+          { opacity: [0.5, 1] },
+          { duration: 650, easing: 'linear', pseudoElement: '::view-transition-new(root)', fill: 'forwards' },
+        );
+        // The old page fades out as the circle grows, so it cannot linger as an
+        // afterimage if the transition is slow or throttled.
+        root.animate(
+          { opacity: [1, 0] },
+          { duration: 650, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-old(root)', fill: 'forwards' },
+        );
+      }).catch(() => {});
     }
 
     let startY = 0;
