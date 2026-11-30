@@ -14,7 +14,10 @@ const path = Astro.url.pathname;
   <div class="who">
     <a class="home" href="/">Prem Poddar</a>
   </div>
-  <nav aria-label="Main">
+  <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav" data-burger>
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav id="main-nav" aria-label="Main">
     <ul>
       {links.map((l) => (
         <li><a href={l.href} aria-current={l.href === '/' ? (path === '/' ? 'page' : undefined) : (path.startsWith(l.href) ? 'page' : undefined)}>{l.label}</a></li>
@@ -23,6 +26,19 @@ const path = Astro.url.pathname;
   </nav>
 </header>
 
+<script>
+  const burger = document.querySelector<HTMLButtonElement>('[data-burger]');
+  const nav = document.getElementById('main-nav');
+  if (burger && nav) {
+    const close = () => { nav.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Open menu'); };
+    const open = () => { nav.classList.add('open'); burger.setAttribute('aria-expanded', 'true'); burger.setAttribute('aria-label', 'Close menu'); };
+    burger.addEventListener('click', () => nav.classList.contains('open') ? close() : open());
+    nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    document.addEventListener('click', (e) => { if (!nav.contains(e.target as Node) && !burger.contains(e.target as Node)) close(); });
+  }
+</script>
+
 <style>
   .topbar {
     display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
@@ -30,6 +46,12 @@ const path = Astro.url.pathname;
   }
   .who { display: flex; align-items: center; gap: 0.6rem; }
   .home { font-weight: 750; font-stretch: 118%; color: var(--ink); text-decoration: none; font-size: 1.05rem; }
+  .burger {
+    display: none; /* desktop: no burger */
+    background: none; border: 0; padding: 0.4rem; cursor: pointer; color: var(--ink);
+    border-radius: 8px; min-width: 44px; min-height: 44px;
+  }
+  .burger svg { width: 22px; height: 22px; display: block; }
   ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
   nav a {
     display: block; padding: 0.35rem 0.7rem; border-radius: 999px; color: var(--ink); text-decoration: none;
@@ -38,16 +60,18 @@ const path = Astro.url.pathname;
   nav a:hover { background: var(--paper); }
   nav a[aria-current='page'] { background: var(--ink); color: var(--paper); }
 
-  /* Phones: the name and theme toggle on one row, links in a four column grid
-     underneath. Every link gets a full tap target, nothing scrolls sideways. */
+  /* Phones: collapse the links into a burger menu. */
   @media (max-width: 40rem) {
-    .topbar { flex-direction: column; align-items: stretch; gap: 0.55rem; padding: 0.9rem 1rem 0.6rem; }
-    ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.15rem 0.35rem; }
+    .topbar { flex-direction: row; align-items: center; gap: 0.55rem; padding: 0.9rem 1rem 0.6rem; flex-wrap: nowrap; }
+    .burger { display: inline-flex; align-items: center; justify-content: center; }
+    nav { display: none; }
+    nav.open { display: block; width: 100%; }
+    ul { display: flex; flex-direction: column; gap: 0.25rem; width: 100%; }
     nav a {
-      display: flex; align-items: center; min-height: 44px; padding: 0 0.35rem;
-      font-size: clamp(0.85rem, 3.4vw, 1rem);
+      display: flex; align-items: center; min-height: 44px; padding: 0 0.7rem;
+      font-size: clamp(0.95rem, 3.4vw, 1rem); border-radius: 10px;
     }
-    nav a:hover { background: transparent; }
+    nav a:hover { background: var(--paper); }
     nav a[aria-current='page']:hover { background: var(--ink); }
   }
 </style>
