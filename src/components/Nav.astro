@@ -17,25 +17,39 @@ const path = Astro.url.pathname;
   <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav" data-burger>
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
-  <nav id="main-nav" aria-label="Main">
-    <ul>
-      {links.map((l) => (
-        <li><a href={l.href} aria-current={l.href === '/' ? (path === '/' ? 'page' : undefined) : (path.startsWith(l.href) ? 'page' : undefined)}>{l.label}</a></li>
-      ))}
-    </ul>
-  </nav>
 </header>
+<div class="backdrop" data-backdrop aria-hidden="true"></div>
+<nav id="main-nav" aria-label="Main">
+  <ul>
+    {links.map((l) => (
+      <li><a href={l.href} aria-current={l.href === '/' ? (path === '/' ? 'page' : undefined) : (path.startsWith(l.href) ? 'page' : undefined)}>{l.label}</a></li>
+    ))}
+  </ul>
+</nav>
 
 <script>
   const burger = document.querySelector<HTMLButtonElement>('[data-burger]');
   const nav = document.getElementById('main-nav');
+  const backdrop = document.querySelector<HTMLElement>('[data-backdrop]');
   if (burger && nav) {
-    const close = () => { nav.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Open menu'); };
-    const open = () => { nav.classList.add('open'); burger.setAttribute('aria-expanded', 'true'); burger.setAttribute('aria-label', 'Close menu'); };
+    const close = () => {
+      nav.classList.remove('open');
+      backdrop?.classList.remove('open');
+      burger.setAttribute('aria-expanded', 'false');
+      burger.setAttribute('aria-label', 'Open menu');
+      document.body.style.overflow = '';
+    };
+    const open = () => {
+      nav.classList.add('open');
+      backdrop?.classList.add('open');
+      burger.setAttribute('aria-expanded', 'true');
+      burger.setAttribute('aria-label', 'Close menu');
+      document.body.style.overflow = 'hidden';
+    };
     burger.addEventListener('click', () => nav.classList.contains('open') ? close() : open());
     nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+    backdrop?.addEventListener('click', close);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-    document.addEventListener('click', (e) => { if (!nav.contains(e.target as Node) && !burger.contains(e.target as Node)) close(); });
   }
 </script>
 
@@ -54,6 +68,9 @@ const path = Astro.url.pathname;
     border-radius: 8px; min-width: 44px; min-height: 44px;
   }
   .burger svg { width: 22px; height: 22px; display: block; }
+  .backdrop {
+    display: none;
+  }
   ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
   nav a {
     display: block; padding: 0.35rem 0.7rem; border-radius: 999px; color: var(--ink); text-decoration: none;
@@ -62,23 +79,31 @@ const path = Astro.url.pathname;
   nav a:hover { background: var(--paper); }
   nav a[aria-current='page'] { background: var(--ink); color: var(--paper); }
 
-  /* Phones: collapse the links into a burger menu. The menu is an overlay so
-     it does not push the page content down. */
+  /* Phones: collapse the links into a left-side drawer. */
   @media (max-width: 40rem) {
     .topbar { flex-direction: row; align-items: center; gap: 0.55rem; padding: 0.9rem 1rem 0.6rem; flex-wrap: nowrap; }
     .burger { display: inline-flex; align-items: center; justify-content: center; }
-    nav {
+    .backdrop {
       display: none;
-      position: absolute; top: 100%; right: 0.6rem;
-      width: auto; max-width: calc(100vw - 1.2rem);
-      margin: 0.4rem 0 0;
-      padding: 0.4rem;
-      background: var(--paper); border: 1px solid var(--paper-edge);
-      border-radius: 14px; box-shadow: var(--lift-high);
-      z-index: 9;
+      position: fixed; inset: 0;
+      background: rgb(0 0 0 / 0.35);
+      z-index: 20;
     }
-    nav.open { display: block; }
-    ul { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; }
+    .backdrop.open { display: block; }
+    nav {
+      position: fixed; top: 0; left: 0; bottom: 0;
+      width: min(280px, 80vw);
+      padding: 1.2rem 0.8rem;
+      background: var(--paper); border-right: 1px solid var(--paper-edge);
+      box-shadow: var(--lift-high);
+      transform: translateX(-100%);
+      transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 21;
+      overflow-y: auto;
+      pointer-events: none;
+    }
+    nav.open { transform: translateX(0); pointer-events: auto; }
+    ul { display: flex; flex-direction: column; gap: 0.25rem; width: 100%; }
     nav a {
       display: flex; align-items: center; min-height: 44px; padding: 0 0.7rem;
       font-size: clamp(0.95rem, 3.4vw, 1rem); border-radius: 10px;
