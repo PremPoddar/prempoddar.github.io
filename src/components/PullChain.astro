@@ -28,8 +28,14 @@ interface Props {
     const media = matchMedia('(prefers-color-scheme: dark)');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
+    function storedTheme() {
+      try { return localStorage.getItem('theme'); } catch (e) { return null; }
+    }
     function isDark() {
-      return root.dataset.theme === 'dark' || (!root.dataset.theme && media.matches);
+      const s = storedTheme();
+      if (s === 'light') return false;
+      if (s === 'dark') return true;
+      return media.matches;
     }
 
     function sync() {
@@ -153,8 +159,11 @@ interface Props {
     position: fixed; top: 0; right: 12px; width: 48px;
     height: calc(var(--len) + 76px);
     padding: 0; border: 0; background: none; cursor: grab;
-    touch-action: none; z-index: 30;
+    touch-action: none; z-index: 5;
     -webkit-tap-highlight-color: transparent;
+  }
+  @media (min-width: 900px) {
+    .pull { top: 36px; right: 16px; }
   }
   .pull:active { cursor: grabbing; }
   .pull::before {
