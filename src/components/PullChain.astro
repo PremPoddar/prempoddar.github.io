@@ -70,15 +70,11 @@ interface Props {
         apply(next);
         return;
       }
-      const b = bead.getBoundingClientRect();
-      const x = b.left + b.width / 2;
-      const y = b.top + b.height / 2;
-      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
       const vt = document.startViewTransition(() => apply(next));
       vt.ready.then(() => {
         root.animate(
-          { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'] },
-          { duration: 650, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' },
+          { opacity: [0, 1] },
+          { duration: 420, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)', fill: 'forwards' },
         );
       }).catch(() => {});
     }
@@ -88,9 +84,11 @@ interface Props {
     let dragging = false;
     let moved = false;
     let suppress = false;
+    let startedOnBead = false;
 
     pull.addEventListener('pointerdown', (e) => {
       if (e.button > 0) return;
+      startedOnBead = !!(e.target as Element)?.closest?.('.bead');
       dragging = true;
       moved = false;
       dy = 0;
@@ -105,26 +103,29 @@ interface Props {
         moved = true;
         pull.classList.add('dragging');
       }
-      if (moved) setPull(dy);
+      if (moved && startedOnBead) setPull(dy);
     });
     pull.addEventListener('pointerup', () => {
       if (!dragging) return;
       dragging = false;
       pull.classList.remove('dragging');
       setPull(0);
-      if (moved) {
+      if (moved && startedOnBead) {
         suppress = true;
         setTimeout(() => { suppress = false; }, 60);
         if (dy >= 14) toggle();
       }
+      startedOnBead = false;
     });
     pull.addEventListener('pointercancel', () => {
       dragging = false;
       pull.classList.remove('dragging');
       setPull(0);
+      startedOnBead = false;
     });
-    pull.addEventListener('click', () => {
+    pull.addEventListener('click', (e) => {
       if (suppress) return;
+      if (!(e.target as Element)?.closest?.('.bead')) return;
       setPull(16);
       setTimeout(() => setPull(0), 130);
       toggle();
@@ -137,6 +138,31 @@ interface Props {
         toggle();
       }
     });
+
+    function positionChain() {
+      const readout = document.querySelector<HTMLElement>('[data-zoom-readout]');
+      if (readout && readout.offsetParent !== null) {
+        const r = readout.getBoundingClientRect();
+        pull.style.top = r.top + 'px';
+        pull.style.left = (r.left + r.width / 2 - 24) + 'px';
+        pull.style.right = 'auto';
+      } else {
+        pull.style.top = '0px';
+        pull.style.left = 'auto';
+        pull.style.right = '12px';
+      }
+    }
+    // The desk tools are revealed by the workbench script after this runs,
+    // so retry until the scale readout is on screen.
+    let tries = 0;
+    function tryPosition() {
+      positionChain();
+      const readout = document.querySelector<HTMLElement>('[data-zoom-readout]');
+      if (readout && readout.offsetParent !== null) return;
+      if (tries++ < 60) requestAnimationFrame(tryPosition);
+    }
+    tryPosition();
+    window.addEventListener('resize', positionChain);
 
     media.addEventListener('change', () => {
       // Follow the system only when the user has not made an explicit choice.
@@ -202,6 +228,8 @@ interface Props {
     .chain, .bead, .tag { transition: none; }
     .hang.swing { animation: none; }
   }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-new(root) { opacity: 0; }
   @media (max-width: 40rem) {
     .pull { --len: 80px; }
   }
