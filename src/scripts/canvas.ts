@@ -361,7 +361,7 @@ function enable(root: HTMLElement): () => void {
   showAll?.addEventListener('click', onShowAll);
   render();
   drawStrings();
-  // A deep link wins: #list, or a card. Then a view saved in this tab, then the tidy start.
+  // A deep link wins: #list, or a card. Then a view saved on this device, then the tidy start.
   if (location.hash === "#list") {
     showList();
     record = true;

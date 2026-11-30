@@ -15,7 +15,7 @@ function showsACard(view: View, cards: Rect[], vw: number, vh: number): boolean 
 
 function safeStore(): Storage | null {
   try {
-    return sessionStorage;
+    return localStorage;
   } catch {
     return null;
   }
