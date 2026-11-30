@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { site } from '../data/site';
 import { personSchema, websiteSchema } from '../lib/seo';
 import JsonLd from '../components/JsonLd.astro';
+import PullChain from '../components/PullChain.astro';
 
 interface Props {
   title: string;
@@ -73,6 +74,7 @@ const image = new URL(ogImage, site.origin).href;
     <slot name="head" />
   </head>
   <body>
+    <PullChain />
     <slot />
   </body>
 </html>

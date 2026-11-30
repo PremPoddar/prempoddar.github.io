@@ -1,6 +1,4 @@
 ---
-import ThemeToggle from './ThemeToggle.astro';
-
 const links = [
   { href: '/', label: 'Home' },
   { href: '/apps/', label: 'Apps' },
@@ -15,7 +13,6 @@ const path = Astro.url.pathname;
 <header class="topbar">
   <div class="who">
     <a class="home" href="/">Prem Poddar</a>
-    <ThemeToggle />
   </div>
   <nav aria-label="Main">
     <ul>
@@ -29,7 +26,7 @@ const path = Astro.url.pathname;
 <style>
   .topbar {
     display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
-    max-width: 74rem; margin: 0 auto; padding: 1.1rem 1rem;
+    max-width: 74rem; margin: 0 auto; padding: 1.1rem 4.5rem 1.1rem 1rem;
   }
   .who { display: flex; align-items: center; gap: 0.6rem; }
   .home { font-weight: 750; font-stretch: 118%; color: var(--ink); text-decoration: none; font-size: 1.05rem; }

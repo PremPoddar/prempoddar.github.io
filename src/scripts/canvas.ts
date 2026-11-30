@@ -304,7 +304,6 @@ function enable(root: HTMLElement): () => void {
 
   const tidy = tools.querySelector<HTMLButtonElement>('[data-tidy]')!;
   const showAll = tools.querySelector<HTMLButtonElement>('[data-show-all]');
-  const toList = [...document.querySelectorAll<HTMLElement>('[data-view="list"]')];
   const backBtn = document.querySelector<HTMLElement>('[data-view="desk"]');
 
   function showList() {
@@ -329,7 +328,6 @@ function enable(root: HTMLElement): () => void {
   }
 
   const skip = document.querySelector<HTMLElement>('.skip');
-  const onList = () => showList();
   const onBack = (e: Event) => {
     e.preventDefault();
     showDesk();
@@ -369,7 +367,6 @@ function enable(root: HTMLElement): () => void {
   window.addEventListener('hashchange', onHash);
 
   skip?.addEventListener('click', onSkip);
-  toList.forEach((b) => b.addEventListener('click', onList));
   backBtn?.addEventListener('click', onBack);
   showAll?.addEventListener('click', onShowAll);
   render();
@@ -395,7 +392,6 @@ function enable(root: HTMLElement): () => void {
 
   return () => {
     skip?.removeEventListener('click', onSkip);
-    toList.forEach((b) => b.removeEventListener('click', onList));
     backBtn?.removeEventListener('click', onBack);
     showAll?.removeEventListener('click', onShowAll);
     window.removeEventListener('hashchange', onHash);

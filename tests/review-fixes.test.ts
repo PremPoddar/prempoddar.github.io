@@ -89,11 +89,11 @@ describe('source contracts for the desk fixes', () => {
     }
   });
 
-  it('puts the theme toggle in the account row, not the link list', () => {
+  it('puts the theme toggle at top right, not inside the link list', () => {
+    const base = read('src/layouts/Base.astro');
+    expect(base).toContain('PullChain');
     const nav = read('src/components/Nav.astro');
-    const who = nav.slice(nav.indexOf('class="who"'), nav.indexOf('</div>', nav.indexOf('class="who"')));
-    expect(who).toContain('ThemeToggle');
-    expect(who).not.toContain('href="/apps/"');
+    expect(nav).not.toContain('ThemeToggle');
   });
 
   it('fits the whole desk with fitAll, not the clamped fitView', () => {
@@ -102,14 +102,13 @@ describe('source contracts for the desk fixes', () => {
     expect(script).not.toContain('fitView(');
   });
 
-  it('keeps the list reachable from the skip link and a visible control', () => {
+  it('keeps the list reachable from the skip link and the hash', () => {
     const page = read('src/pages/index.astro');
-    const desk = read('src/components/canvas/Workbench.astro');
     expect(page).toContain('href="#list"');
     expect(page).toContain('data-view="desk"');
-    expect(desk).toContain('data-view="list"');
     const script = read('src/scripts/canvas.ts');
     expect(script).toContain('onSkip');
+    expect(script).toContain("location.hash === \"#list\"");
   });
 });
 

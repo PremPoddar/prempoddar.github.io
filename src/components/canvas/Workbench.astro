@@ -11,7 +11,6 @@ import BrewlightCard from './cards/BrewlightCard.astro';
 import DuetCard from './cards/DuetCard.astro';
 import { zones, items, notes, links, startBounds } from '../../data/canvas';
 import { externalLink } from '../../lib/external';
-import ThemeToggle from '../ThemeToggle.astro';
 import { site } from '../../data/site';
 import { publishedPosts, byOrder } from '../../lib/content';
 import { resolveStrings } from '../../lib/canvas/strings';
@@ -53,7 +52,6 @@ function app(id: string): CollectionEntry<'apps'> {
     <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
     <button type="button" class="tidy" data-tidy>Tidy up</button>
     <button type="button" class="show-all" data-show-all title="Fit the whole desk on screen">Show all</button>
-    <button type="button" class="to-list" data-view="list">List</button>
   </div>
 
   <div class="viewport" data-viewport tabindex="0" aria-label="Workbench. Drag or use the arrow keys to move around, plus and minus to zoom, 0 to tidy up.">
@@ -170,7 +168,6 @@ function app(id: string): CollectionEntry<'apps'> {
     <a href="/tools/">Tools</a>
     <a href="/resources/">Resources</a>
     <a href="/resume/">Resume</a>
-    <ThemeToggle tone="ink" />
   </nav>
 </div>
 
