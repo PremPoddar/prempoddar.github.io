@@ -87,6 +87,12 @@ interface Props {
           { opacity: [0.5, 1] },
           { duration: 650, easing: 'linear', pseudoElement: '::view-transition-new(root)', fill: 'forwards' },
         );
+        // The old page fades out as the circle grows, so it cannot linger as an
+        // afterimage if the transition is slow or throttled on a phone.
+        root.animate(
+          { opacity: [1, 0] },
+          { duration: 650, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-old(root)', fill: 'forwards' },
+        );
       }).catch(() => {});
     }
 
