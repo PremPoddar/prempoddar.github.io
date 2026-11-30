@@ -111,10 +111,10 @@ describe('source contracts for the desk fixes', () => {
     expect(script).toContain("location.hash === \"#list\"");
   });
 
-  it('opens the desk at its start view, with no remembered pan', () => {
+  it('remembers the desk view across reloads', () => {
     const script = read('src/scripts/canvas.ts');
-    expect(script).not.toContain('loadView');
-    expect(script).not.toContain('sessionStorage');
+    expect(script).toContain('loadView');
+    expect(script).toContain('saveView');
   });
 
   it('keeps the wipe rules unscoped, so the circle still runs', () => {
