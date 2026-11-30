@@ -190,8 +190,8 @@ function app(id: string): CollectionEntry<'apps'> {
         linear-gradient(90deg, var(--mat-major) 1px, transparent 1px),
         linear-gradient(var(--mat-line) 1px, transparent 1px),
         linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
-      background-size: var(--major) var(--major), var(--major) var(--major), var(--minor) var(--minor), var(--minor) var(--minor);
-      background-position: var(--bx) var(--by);
+      background-size: var(--major, 120px) var(--major, 120px), var(--major, 120px) var(--major, 120px), var(--minor, 24px) var(--minor, 24px), var(--minor, 24px) var(--minor, 24px);
+      background-position: var(--bx, 0px) var(--by, 0px);
     }
     :global(.js) .viewport:focus-visible { box-shadow: inset 0 0 0 3px var(--pen); }
     :global(.js) .viewport.dragging { cursor: grabbing; user-select: none; }

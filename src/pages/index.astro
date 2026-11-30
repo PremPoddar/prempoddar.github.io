@@ -10,6 +10,28 @@ import { site } from '../data/site';
     <div class="desk">
       <Workbench />
     </div>
+    <script is:inline>
+      (function () {
+        var wb = document.querySelector('[data-workbench]');
+        var vp = document.querySelector('[data-viewport]');
+        if (!wb || !vp) return;
+        var start = JSON.parse(wb.dataset.start);
+        var r = vp.getBoundingClientRect();
+        var vw = r.width, vh = r.height;
+        var pad = 48;
+        var axis = function (from, size, screen) {
+          return size + 2 * pad <= screen ? (screen - size) / 2 - from : pad - from;
+        };
+        var x = axis(start.x, start.w, vw);
+        var y = axis(start.y, start.h, vh);
+        var UNIT = 24;
+        var MAJOR = UNIT * 5;
+        vp.style.setProperty('--minor', (UNIT) + 'px');
+        vp.style.setProperty('--major', (MAJOR) + 'px');
+        vp.style.setProperty('--bx', x + 'px');
+        vp.style.setProperty('--by', y + 'px');
+      })();
+    </script>
     <section id="list" class="list" aria-label="Everything on the desk as a list">
       <h2 tabindex="-1">Everything on the desk</h2>
       <ul>
