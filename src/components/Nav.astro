@@ -48,6 +48,7 @@ const path = Astro.url.pathname;
   .home { font-weight: 750; font-stretch: 118%; color: var(--ink); text-decoration: none; font-size: 1.05rem; }
   .burger {
     display: none; /* desktop: no burger */
+    position: relative; z-index: 10;
     background: none; border: 0; padding: 0.4rem; cursor: pointer; color: var(--ink);
     border-radius: 8px; min-width: 44px; min-height: 44px;
   }
