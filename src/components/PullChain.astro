@@ -179,6 +179,9 @@ interface Props {
     padding: 0; border: 0; background: none; cursor: grab;
     touch-action: none; z-index: 5;
     -webkit-tap-highlight-color: transparent;
+    /* Keep the chain out of the view transition's snapshots, so it never
+       freezes as an afterimage while the rest of the page wipes. */
+    view-transition-name: none;
   }
   @media (min-width: 900px) {
     .pull { right: 16px; }
