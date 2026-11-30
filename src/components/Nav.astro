@@ -41,6 +41,7 @@ const path = Astro.url.pathname;
 
 <style>
   .topbar {
+    position: relative; z-index: 10;
     display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
     max-width: 74rem; margin: 0 auto; padding: 1.1rem 4.5rem 1.1rem 1rem;
   }
@@ -61,18 +62,27 @@ const path = Astro.url.pathname;
   nav a:hover { background: var(--paper); }
   nav a[aria-current='page'] { background: var(--ink); color: var(--paper); }
 
-  /* Phones: collapse the links into a burger menu. */
+  /* Phones: collapse the links into a burger menu. The menu is an overlay so
+     it does not push the page content down. */
   @media (max-width: 40rem) {
     .topbar { flex-direction: row; align-items: center; gap: 0.55rem; padding: 0.9rem 1rem 0.6rem; flex-wrap: nowrap; }
     .burger { display: inline-flex; align-items: center; justify-content: center; }
-    nav { display: none; }
-    nav.open { display: block; width: 100%; }
-    ul { display: flex; flex-direction: column; gap: 0.25rem; width: 100%; }
+    nav {
+      display: none;
+      position: absolute; top: 100%; left: 0; right: 0;
+      margin: 0.4rem 0.6rem 0;
+      padding: 0.4rem;
+      background: var(--paper); border: 1px solid var(--paper-edge);
+      border-radius: 14px; box-shadow: var(--lift-high);
+      z-index: 9;
+    }
+    nav.open { display: block; }
+    ul { display: flex; flex-direction: column; gap: 0.15rem; width: 100%; }
     nav a {
       display: flex; align-items: center; min-height: 44px; padding: 0 0.7rem;
       font-size: clamp(0.95rem, 3.4vw, 1rem); border-radius: 10px;
     }
-    nav a:hover { background: var(--paper); }
+    nav a:hover { background: var(--mat); }
     nav a[aria-current='page']:hover { background: var(--ink); }
   }
 </style>
