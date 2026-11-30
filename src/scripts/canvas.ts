@@ -2,7 +2,6 @@
 // phones get the plain stack of cards.
 import { homeView, fitScale, fitAll, clampView, pan, zoomAt, wheelToZoomFactor, revealPan, keyToAction, MAX_SCALE, type View, type Rect } from '../lib/canvas/viewport';
 import { deskBounds } from '../data/canvas';
-import { loadView, saveView } from '../lib/canvas/persist';
 import { stringPath } from '../lib/canvas/strings';
 
 const UNIT = 24; // desk units per centimetre on the rulers
@@ -45,7 +44,6 @@ function enable(root: HTMLElement): () => void {
   const zoomButtons = [...tools.querySelectorAll<HTMLButtonElement>('[data-zoom]')];
   let view: View = home();
   let frame = 0;
-  let record = false; // skip writes until the page has settled
   // Rulers are canvas, so they cannot inherit a token. Read it once and redraw on resize.
   let rulerInk = cssVar('--ruler-ink', '#56655b');
 
@@ -92,7 +90,6 @@ function enable(root: HTMLElement): () => void {
     }
     const { w, h } = size();
     view = clampView(next, deskBounds, w, h, KEEP);
-    if (record) saveView(view);
     if (!frame) frame = requestAnimationFrame(render);
   }
 
@@ -113,16 +110,6 @@ function enable(root: HTMLElement): () => void {
       true,
     );
     return true;
-  }
-
-  // Every card's resting spot, for the saved-view sanity check.
-  function cards(): Rect[] {
-    return [...world.querySelectorAll<HTMLElement>('[data-card]')].map((c) => ({
-      x: c.offsetLeft,
-      y: c.offsetTop,
-      w: c.offsetWidth,
-      h: c.offsetHeight,
-    }));
   }
 
   function drawRuler(c: HTMLCanvasElement, axis: 'x' | 'y') {
@@ -371,19 +358,11 @@ function enable(root: HTMLElement): () => void {
   showAll?.addEventListener('click', onShowAll);
   render();
   drawStrings();
-  // A deep link wins: #list, or a card. Then a view saved in this tab, then the tidy start.
+  // The desk opens at its start view. A deep link to a card still wins.
   if (location.hash === "#list") {
     showList();
-    record = true;
-  } else if (focusHash()) record = true;
-  else {
-    const { w, h } = size();
-    const saved = loadView(cards(), w, h);
-    if (saved) {
-      view = clampView(saved, deskBounds, w, h, KEEP);
-      render();
-    }
-    record = true;
+  } else {
+    focusHash();
   }
 
   document.fonts?.ready.then(() => {

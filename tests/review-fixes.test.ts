@@ -110,5 +110,17 @@ describe('source contracts for the desk fixes', () => {
     expect(script).toContain('onSkip');
     expect(script).toContain("location.hash === \"#list\"");
   });
+
+  it('opens the desk at its start view, with no remembered pan', () => {
+    const script = read('src/scripts/canvas.ts');
+    expect(script).not.toContain('loadView');
+    expect(script).not.toContain('sessionStorage');
+  });
+
+  it('keeps the wipe rules unscoped, so the circle still runs', () => {
+    const chain = read('src/components/PullChain.astro');
+    expect(chain).toContain(':global(::view-transition-new(root))');
+    expect(chain).toContain('circle(');
+  });
 });
 
