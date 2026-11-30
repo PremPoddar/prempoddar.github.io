@@ -79,13 +79,13 @@ interface Props {
         // The original wipe: a circle opens from the bead and reveals the new page.
         root.animate(
           { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-          { duration: 650, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' },
+          { duration: 650, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)', fill: 'forwards' },
         );
-        // The new page sits at half opacity, so the old one shows through it.
-        // Fading the old snapshot away lets the transition land on the new page.
+        // The new page starts half transparent and fades to solid as the circle
+        // grows, so the site behind shows through instead of a hard cut.
         root.animate(
-          { opacity: [1, 0] },
-          { duration: 650, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-old(root)' },
+          { opacity: [0.5, 1] },
+          { duration: 650, easing: 'linear', pseudoElement: '::view-transition-new(root)', fill: 'forwards' },
         );
       }).catch(() => {});
     }
@@ -214,12 +214,13 @@ interface Props {
     .chain, .bead, .tag { transition: none; }
     .hang.swing { animation: none; }
   }
-  /* The wipe: the old page fades out while a circle opens from the bead and
-     reveals the new page at half opacity, so the site behind shows through.
-     These pseudo-elements belong to the page root, so they stay unscoped. */
+  /* The wipe: a circle opens from the bead and reveals the new page, which
+     starts half transparent and fades to solid. The old page stays put under
+     it. These pseudo-elements belong to the page root, so they stay unscoped.
+     The zero radius keeps the new page hidden until the circle starts. */
   :global(::view-transition-old(root)), :global(::view-transition-new(root)) { animation: none; mix-blend-mode: normal; }
   :global(::view-transition-old(root)) { z-index: 1; }
-  :global(::view-transition-new(root)) { z-index: 2; opacity: .5; }
+  :global(::view-transition-new(root)) { z-index: 2; opacity: .5; clip-path: circle(0px); }
   @media (max-width: 40rem) {
     .pull { --len: 80px; }
   }
