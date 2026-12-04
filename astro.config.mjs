@@ -14,6 +14,11 @@ const codeTitle = {
 export default defineConfig({
   site: 'https://prempoddar.is-a.dev',
   trailingSlash: 'always',
+  build: {
+    // Keep the paper texture and the pull chain in the page itself. A separate
+    // stylesheet that 404s takes both down at once.
+    inlineStylesheets: 'always',
+  },
   integrations: [
     sitemap({
       // Give each page the date of its last change, from git.

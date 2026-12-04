@@ -12,7 +12,8 @@ function put(path: string, content: string) {
   writeFileSync(full, content);
 }
 
-const page = (body: string) => `<!doctype html><html><body>${body}</body></html>`;
+const page = (body: string) =>
+  `<!doctype html><html><head><style>body{background-image:linear-gradient(var(--mat-major) 1px,transparent 1px)}.chain{position:absolute}</style></head><body>${body}</body></html>`;
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'dist-'));
@@ -87,5 +88,23 @@ describe('checkDist', () => {
   it('never scans PDFs', () => {
     put('resume/prem-poddar-resume.pdf', '+91 98674 70257');
     expect(checkDist(dir)).toEqual([]);
+  });
+
+  it('flags a page that loads an external stylesheet', () => {
+    put('index.html', page('<link rel="stylesheet" href="/_astro/site.css"><p>x</p>'));
+    expect(checkDist(dir).length).toBeGreaterThan(0);
+  });
+
+  it('flags a page without the desk texture', () => {
+    put('index.html', '<!doctype html><html><head><style>.chain{position:absolute}</style></head><body>x</body></html>');
+    expect(checkDist(dir).length).toBeGreaterThan(0);
+  });
+
+  it('flags a page without the pull chain', () => {
+    put(
+      'index.html',
+      '<!doctype html><html><head><style>body{background-image:linear-gradient(var(--mat-major) 1px,transparent 1px)}</style></head><body>x</body></html>',
+    );
+    expect(checkDist(dir).length).toBeGreaterThan(0);
   });
 });

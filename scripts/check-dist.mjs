@@ -22,6 +22,10 @@ function visibleText(html) {
   return html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '');
 }
 
+function styleBlocks(html) {
+  return (html.match(/<style[^>]*>[\s\S]*?<\/style>/gi) ?? []).join('\n');
+}
+
 export function checkDist(distDir) {
   const problems = [];
 
@@ -53,6 +57,20 @@ export function checkDist(distDir) {
     const inResources = rel.split(sep)[0] === 'resources';
     const nox = raw.toLowerCase().split(ALLOWED_NOXDROP).join('');
     if (!inResources && nox.includes('noxdrop')) problems.push(`${rel}: NoxDrop mentioned outside the resources`);
+
+    if (extname(file) !== '.html') continue;
+    // The desk texture and the pull chain must live in the page. A stylesheet
+    // that fails to load takes both down at once.
+    if (/<link\b[^>]*\brel=["']?stylesheet["']?[^>]*>/i.test(raw)) {
+      problems.push(`${rel}: loads an external stylesheet, the styles must stay in the page`);
+    }
+    const styles = styleBlocks(raw);
+    if (!/background-image:[^}]*--mat-major/.test(styles)) {
+      problems.push(`${rel}: the desk texture is missing from the page styles`);
+    }
+    if (!/\.chain[^{]*\{/.test(styles)) {
+      problems.push(`${rel}: the pull chain is missing from the page styles`);
+    }
   }
 
   return problems;
