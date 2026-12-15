@@ -2,6 +2,29 @@
 import Page from '../layouts/Page.astro';
 ---
 <Page title="Page not found" description="This page isn't on the desk.">
+  <script is:inline>
+    // The app sites are case sensitive repo paths, so /oaf is a 404 while
+    // /OAF/ is the app. Any wrong-cased or dashed/underscored first path
+    // segment bounces to the real app, keeping anything after it.
+    (function () {
+      var APPS = ['Brewlight', 'CaffeinateCat', 'OAF', 'Duet', 'LibreChat', 'Loadstone', 'Campfire'];
+      var parts = location.pathname.split('/').filter(Boolean);
+      if (!parts.length) return;
+      var norm = function (s) {
+        try { s = decodeURIComponent(s); } catch (e) { /* leave it as is */ }
+        return s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+      };
+      var first = norm(parts[0]);
+      for (var i = 0; i < APPS.length; i++) {
+        if (norm(APPS[i]) !== first) continue;
+        var rest = parts.slice(1).join('/');
+        var tail = location.pathname.endsWith('/') && rest ? '/' : '';
+        var dest = '/' + APPS[i] + '/' + rest + tail;
+        if (dest !== location.pathname) location.replace(dest + location.search + location.hash);
+        return;
+      }
+    })();
+  </script>
   <div class="lost">
     <p class="code">404</p>
     <h1>This card fell off the desk</h1>
