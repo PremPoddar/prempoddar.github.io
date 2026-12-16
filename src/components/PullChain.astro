@@ -14,7 +14,7 @@ interface Props {
     <span class="chain"></span>
     <span class="bead"></span>
   </span>
-  <span class="tag" data-hint>Pull for dark</span>
+  <span class="tag"><span class="for-light">Pull for dark</span><span class="for-dark">Pull for light</span></span>
 </button>
 
 <script>
@@ -24,7 +24,6 @@ interface Props {
     if (!pull) return;
     const bead = pull.querySelector<HTMLElement>('.bead')!;
     const hang = pull.querySelector<HTMLElement>('.hang')!;
-    const hint = pull.querySelector<HTMLElement>('[data-hint]')!;
     const media = matchMedia('(prefers-color-scheme: dark)');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -39,15 +38,14 @@ interface Props {
     }
 
     function sync() {
-      const dark = isDark();
-      pull.setAttribute('aria-checked', String(dark));
-      hint.textContent = dark ? 'Pull for light' : 'Pull for dark';
+      pull.setAttribute('aria-checked', String(isDark()));
     }
 
-    function apply(t: 'light' | 'dark') {
+    function apply(t: 'light' | 'dark', persist = true) {
       if (t === 'dark') root.dataset.theme = 'dark';
       else delete root.dataset.theme;
-      try { localStorage.setItem('theme', t); } catch (e) {}
+      // Only a pull is a choice. Following the OS must not pin the theme.
+      if (persist) try { localStorage.setItem('theme', t); } catch (e) {}
       const meta = document.querySelector('meta[name="theme-color"]');
       meta?.setAttribute('content', t === 'dark' ? '#131a16' : '#e5ebe3');
       sync();
@@ -130,10 +128,12 @@ interface Props {
       dragging = false;
       pull.classList.remove('dragging');
       setPull(0);
-      if (moved && startedOnBead) {
+      // Pointer capture sends the click to the button, not the bead, so a
+      // plain click must not depend on the bead being the click target.
+      if (moved) {
         suppress = true;
         setTimeout(() => { suppress = false; }, 60);
-        if (dy >= 14) toggle();
+        if (startedOnBead && dy >= 14) toggle();
       }
       startedOnBead = false;
     });
@@ -143,20 +143,11 @@ interface Props {
       setPull(0);
       startedOnBead = false;
     });
-    pull.addEventListener('click', (e) => {
+    pull.addEventListener('click', () => {
       if (suppress) return;
-      if (!(e.target as Element)?.closest?.('.bead')) return;
       setPull(16);
       setTimeout(() => setPull(0), 130);
       toggle();
-    });
-    pull.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        setPull(16);
-        setTimeout(() => setPull(0), 130);
-        toggle();
-      }
     });
 
     media.addEventListener('change', () => {
@@ -164,7 +155,7 @@ interface Props {
       let stored: string | null = null;
       try { stored = localStorage.getItem('theme'); } catch (e) {}
       if (stored !== 'light' && stored !== 'dark') {
-        apply(media.matches ? 'dark' : 'light');
+        apply(media.matches ? 'dark' : 'light', false);
       } else {
         sync();
       }
@@ -213,12 +204,17 @@ interface Props {
     box-shadow: 0 0 0 2px var(--ink);
     transition: top .6s cubic-bezier(.34, 1.7, .5, 1), transform .7s cubic-bezier(.34, 1.45, .5, 1);
   }
-  .pull[aria-checked="true"] .bead { transform: rotate(180deg); }
+  /* Driven by the theme attribute, so the first dark paint already has the
+     right bead and label before the script runs. */
+  :global([data-theme="dark"]) .bead { transform: rotate(180deg); }
   .tag {
     position: absolute; top: calc(var(--len) + var(--pull) - 2px); right: calc(50% + 20px);
     line-height: 24px; font-size: .85rem; color: var(--muted); white-space: nowrap;
     transition: top .6s cubic-bezier(.34, 1.7, .5, 1);
   }
+  .for-dark { display: none; }
+  :global([data-theme="dark"]) .for-light { display: none; }
+  :global([data-theme="dark"]) .for-dark { display: inline; }
   .pull.dragging .chain, .pull.dragging .bead, .pull.dragging .tag { transition: none; }
   .pull:focus-visible { outline: none; }
   .pull:focus-visible .bead { outline: 2px solid var(--pen); outline-offset: 4px; }

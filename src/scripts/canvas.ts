@@ -46,8 +46,6 @@ function enable(root: HTMLElement): () => void {
   let view: View = home();
   let frame = 0;
   let record = false; // skip writes until the page has settled
-  // Rulers are canvas, so they cannot inherit a token. Read it once and redraw on resize.
-  let rulerInk = cssVar('--ruler-ink', '#56655b');
 
   function home(): View {
     const r = viewport.getBoundingClientRect();
@@ -126,6 +124,9 @@ function enable(root: HTMLElement): () => void {
     const ctx = c.getContext('2d')!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
+    // Rulers are canvas, so they cannot inherit a token. Read it on every draw
+    // so the ink always matches the theme showing right now.
+    const rulerInk = cssVar('--ruler-ink', '#56655b');
     ctx.strokeStyle = rulerInk;
     ctx.fillStyle = rulerInk;
     ctx.font = '10px "JetBrains Mono Variable", monospace';
@@ -330,10 +331,7 @@ function enable(root: HTMLElement): () => void {
   };
   const onResize = () => set(view);
   // Rulers are canvas, so a theme change has to repaint them.
-  const onTheme = () => {
-    rulerInk = cssVar('--ruler-ink', '#56655b');
-    if (!frame) frame = requestAnimationFrame(render);
-  };
+  const onTheme = () => render();
   // /#list still opens the list, the same as it did when the list was :target.
   const onHash = () => {
     if (location.hash === '#list') showList();
@@ -353,7 +351,8 @@ function enable(root: HTMLElement): () => void {
   zoomButtons.forEach((b) => b.addEventListener('click', onZoomButton));
   tidy.addEventListener('click', onTidy);
   window.addEventListener('resize', onResize);
-  document.addEventListener('themechange', onTheme);
+  const themeWatch = new MutationObserver(onTheme);
+  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   window.addEventListener('hashchange', onHash);
 
   skip?.addEventListener('click', onSkip);
@@ -384,6 +383,7 @@ function enable(root: HTMLElement): () => void {
 
   document.fonts?.ready.then(() => {
     drawStrings();
+    if (!frame) frame = requestAnimationFrame(render);
   });
 
   return () => {
@@ -404,7 +404,7 @@ function enable(root: HTMLElement): () => void {
     zoomButtons.forEach((b) => b.removeEventListener('click', onZoomButton));
     tidy.removeEventListener('click', onTidy);
     window.removeEventListener('resize', onResize);
-    document.removeEventListener('themechange', onTheme);
+    themeWatch.disconnect();
     world.style.transform = '';
     tools.hidden = true;
     svg.replaceChildren();

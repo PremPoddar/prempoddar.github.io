@@ -45,16 +45,15 @@ const image = new URL(ogImage, site.origin).href;
     <meta name="theme-color" content="#e5ebe3" />
     <script is:inline>
       // Pick the theme before the first paint so there is no flash. A stored
-      // choice wins; with nothing stored the OS setting does.
+      // choice wins; with nothing stored the OS setting does. Blocked storage
+      // falls back to the OS setting rather than forcing light.
       (() => {
-        try {
-          const stored = localStorage.getItem('theme');
-          const dark = stored === 'dark' || (stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-          if (dark) document.documentElement.dataset.theme = 'dark';
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#131a16' : '#e5ebe3');
-        } catch {
-          // Private mode with storage blocked: stay on the light default.
-        }
+        let stored = null;
+        try { stored = localStorage.getItem('theme'); } catch {}
+        const dark = stored === 'dark' || (stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.dataset.theme = 'dark';
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#131a16' : '#e5ebe3');
       })();
     </script>
     <meta name="google-site-verification" content="W8fzQ8yXuCIAOU05BRlFMitbXawtlL_d0aXooERSyXY" />
