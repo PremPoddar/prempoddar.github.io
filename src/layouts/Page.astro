@@ -18,6 +18,7 @@ interface Props {
 const { title, description, wide = false, full = false, ogImage, ogType, publishedTime, ogImageWidth, ogImageHeight, absolute } = Astro.props;
 ---
 <Base title={title} description={description} ogImage={ogImage} ogType={ogType} publishedTime={publishedTime} ogImageWidth={ogImageWidth} ogImageHeight={ogImageHeight} absolute={absolute}>
+  <slot name="head" slot="head" />
   <a class="skip" href="#main">Skip to content</a>
   <Nav />
   <main id="main" class:list={[full ? 'full' : 'sheet', { wide }]}>
