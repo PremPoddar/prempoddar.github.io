@@ -1,5 +1,8 @@
 :root {
+  /* Safari's Adaptive Dark Mode must not repaint our light theme, and
+     `only` keeps it from guessing. The plain value is the older fallback. */
   color-scheme: light;
+  color-scheme: light only;
   --mat: #e5ebe3;
   --mat-line: #d2dbd1;
   --mat-major: #bccabd;

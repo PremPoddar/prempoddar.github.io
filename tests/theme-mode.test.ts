@@ -28,6 +28,13 @@ describe('theme switching', () => {
     expect(chain).toContain('class="for-light"');
     expect(chain).toContain('class="for-dark"');
   });
+
+  it('keeps Safari Adaptive Dark Mode out of the light theme', () => {
+    const tokens = read('src/styles/tokens.css');
+    expect(tokens).toContain('color-scheme: light;\n  color-scheme: light only;');
+    const dark = tokens.slice(tokens.indexOf("[data-theme='dark']"));
+    expect(dark).toContain('color-scheme: dark;');
+  });
 });
 
 describe('desk rulers', () => {
