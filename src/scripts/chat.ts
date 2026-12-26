@@ -83,6 +83,7 @@ export function initChat() {
   const membersList = $<HTMLElement>('[data-members]');
   const requestsBox = $<HTMLElement>('[data-requests]');
   const msgsList = $<HTMLElement>('[data-msgs]');
+  const codeOut = $<HTMLElement>('[data-code-out]');
   const linkOut = $<HTMLElement>('[data-link]');
   const copyLinkBtn = $<HTMLButtonElement>('[data-copy-link]');
   const leaveBtn = $<HTMLButtonElement>('[data-leave]');
@@ -158,6 +159,7 @@ export function initChat() {
     landing.hidden = true;
     roomView.hidden = false;
     document.body.dataset.chatView = 'room';
+    codeOut.textContent = code;
     linkOut.textContent = `${location.origin}/tools/chat/#${code}`;
     fitRoom();
   };
@@ -216,6 +218,8 @@ export function initChat() {
     requestsBox.replaceChildren();
     requestsBox.hidden = true;
     codeInput.value = '';
+    codeOut.textContent = '';
+    linkOut.textContent = '';
     compose.value = '';
     createBtn.hidden = false;
     joinBtn.classList.add('ghost');
@@ -398,7 +402,7 @@ export function initChat() {
     if (snap.role === 'pending') setStatus('Waiting for the room owner to let you in...');
     else if (snap.role === 'declined') setStatus('The room owner declined.');
     else if (snap.role === 'waiting' || (snap.role === 'owner' && (room.roster?.members.length ?? 0) < 2))
-      setStatus('Nobody is here yet. Share the room link; the room exists while at least one person is in it.');
+      setStatus('Nobody is here yet. Share the room code or link; the room exists while at least one person is in it.');
     else setStatus(null);
 
     // Only members can compose; waiting, pending and declined users read only.

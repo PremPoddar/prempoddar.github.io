@@ -1,11 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
 import Workbench from '../components/canvas/Workbench.astro';
 import { site } from '../data/site';
 ---
 <Base title="Prem Poddar | App Developer - Android, iOS, macOS, Web" description={`${site.tagline} Apps, client work, writing and resources I recommend.`} absolute ogImageWidth={1200} ogImageHeight={630}>
   <script is:inline slot="head">document.documentElement.classList.add('js');</script>
   <a class="skip" href="#list">Skip to the list</a>
+  <div class="home-nav"><Nav /></div>
   <main>
     <div class="desk">
       <Workbench />
@@ -64,6 +66,13 @@ import { site } from '../data/site';
     color: var(--ink); text-decoration: none; font-size: var(--step--1);
   }
   .back a:hover { border-color: var(--ink); }
+
+  /* Phones use the shared top bar menu; the desk keeps its pill on wider screens. */
+  .home-nav { display: none; }
+  @media (max-width: 40rem) {
+    .home-nav { display: block; }
+    .list { padding-bottom: 2rem; }
+  }
 
   /* The list is a real view, not only a skip-link target. On wide screens the
      desk owns the page until the list is asked for. */

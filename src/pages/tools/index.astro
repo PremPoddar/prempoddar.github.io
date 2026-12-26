@@ -3,7 +3,15 @@ import Page from '../../layouts/Page.astro';
 
 const miniModules = 9;
 const miniCells = miniModules * 3;
-const miniDots: Array<{ x: number; y: number }> = [];
+type DotTone = 'ink' | 'sky' | 'sun' | 'river' | 'ground';
+const dotColors: Record<DotTone, string> = {
+  ink: '#15201a',
+  sky: '#3559d6',
+  sun: '#e07a18',
+  river: '#1f8fa8',
+  ground: '#2f8f6b',
+};
+const miniDots: Array<{ x: number; y: number; tone: DotTone }> = [];
 
 for (let my = 0; my < miniModules; my += 1) {
   for (let mx = 0; mx < miniModules; mx += 1) {
@@ -20,24 +28,30 @@ for (let my = 0; my < miniModules; my += 1) {
         const row = my * 3 + cy;
         const col = mx * 3 + cx;
         let dark: boolean;
+        let tone: DotTone = 'ink';
 
         if (finder) {
           dark = localY === 0 || localY === 2 || localX === 0 || localX === 2;
-        } else if (cy === 1 && cx === 1) {
-          dark = (my * 5 + mx * 3 + 2) % 7 < 3;
         } else {
           const u = col / (miniCells - 1);
           const v = row / (miniCells - 1);
-          const sun = Math.hypot(u - 0.64, v - 0.3) < 0.14;
-          const river = v > 0.64 && u > 0.52 && u < 0.72;
-          let light = v < 0.6 ? 0.62 + (0.6 - v) * 0.55 : 0.34 - (v - 0.6) * 0.25;
-          if (sun) light += 0.35;
-          if (river) light += 0.3;
-          const threshold = 0.56 + (((col * 7 + row * 3) % 5) / 5 - 0.4) * 0.08;
-          dark = light < threshold;
+          const sun = Math.hypot(u - 0.5, v - 0.29) < 0.125;
+          const river = v > 0.64 && u > 0.5 && u < 0.68;
+          if (cy === 1 && cx === 1) {
+            dark = (my * 5 + mx * 3 + 2) % 7 < 3;
+          } else if (sun) {
+            dark = true;
+          } else if (river) {
+            dark = (col * 2 + row * 3) % 5 !== 0;
+          } else {
+            const light = v < 0.6 ? 0.53 + (0.6 - v) * 0.3 : 0.36 - (v - 0.6) * 0.25;
+            const threshold = 0.56 + (((col * 7 + row * 3) % 5) / 5 - 0.4) * 0.08;
+            dark = light < threshold;
+          }
+          if (dark) tone = sun ? 'sun' : river ? 'river' : v < 0.58 ? 'sky' : 'ground';
         }
 
-        if (dark) miniDots.push({ x: col, y: row });
+        if (dark) miniDots.push({ x: col, y: row, tone });
       }
     }
   }
@@ -58,7 +72,7 @@ for (let my = 0; my < miniModules; my += 1) {
   <section class="tools" aria-label="The tools">
     <a class="tool" href="/tools/two-button-calculator/">
       <span class="art">
-        <span class="mini" aria-hidden="true">
+        <span class="mini calc" aria-hidden="true">
           <span class="lcd">
             <span class="idle">0</span>
             <span class="live">2.718281828</span>
@@ -81,10 +95,11 @@ for (let my = 0; my < miniModules; my += 1) {
 
     <a class="tool" href="/tools/chat/">
       <span class="art">
-        <span class="mini" aria-hidden="true">
+        <span class="mini chat" aria-hidden="true">
           <span class="bubbles">
-            <span class="b dark"></span>
-            <span class="b light"></span>
+            <span class="b blue"></span>
+            <span class="b coral"></span>
+            <span class="b green"></span>
             <span class="cursor"></span>
           </span>
           <span class="brand">NO-TRACE · P2P · EPHEMERAL</span>
@@ -103,9 +118,9 @@ for (let my = 0; my < miniModules; my += 1) {
       <span class="art">
         <span class="mini halftone" aria-hidden="true">
           <svg class="mini-qr" viewBox={`0 0 ${miniCells} ${miniCells}`} shape-rendering="crispEdges">
-            <rect width={miniCells} height={miniCells} fill="var(--paper)" />
-            <g fill="var(--ink)">
-              {miniDots.map((dot) => <rect x={dot.x} y={dot.y} width="1" height="1" />)}
+            <rect width={miniCells} height={miniCells} fill="#f6efdd" />
+            <g>
+              {miniDots.map((dot) => <rect x={dot.x} y={dot.y} width="1" height="1" fill={dotColors[dot.tone]} />)}
             </g>
           </svg>
           <span class="brand">PHOTO · DITHER · QR</span>
@@ -141,19 +156,22 @@ for (let my = 0; my < miniModules; my += 1) {
   }
   .tool:hover { transform: translateY(-3px); box-shadow: var(--lift-high); border-color: var(--pen); }
 
-  /* the device, drawn in CSS */
+  /* the devices, drawn in CSS */
   .art { display: contents; }
   .mini {
-    flex: none; width: 172px; background: var(--mat); border: 1px solid var(--mat-major);
-    border-radius: 12px; padding: 0.8rem; box-shadow: 0 2px 0 var(--mat-major);
+    flex: none; width: 172px; border: 1px solid; border-radius: 12px; padding: 0.8rem;
   }
+
+  /* calculator: amber case, green display, two colour-coded keys */
+  .mini.calc { background: #f6b54c; border-color: #c98a2e; box-shadow: 0 2px 0 #c4872c; }
+  .mini.calc .brand { color: #4b3612; }
   .lcd {
     position: relative; display: block; height: 2.4rem;
-    background: var(--code); border-radius: 6px;
+    background: #123c2a; border: 1px solid #0b2b1e; border-radius: 6px;
   }
   .lcd span {
     position: absolute; right: 0.7rem; top: 50%; translate: 0 -50%;
-    font-family: var(--mono); font-size: 1.02rem; color: var(--term-ink);
+    font-family: var(--mono); font-size: 1.02rem; color: #a5f7c8;
     font-variant-numeric: tabular-nums; transition: opacity 160ms ease;
   }
   .lcd .live { opacity: 0; }
@@ -161,27 +179,32 @@ for (let my = 0; my < miniModules; my += 1) {
   .tool:hover .lcd .idle { opacity: 0; }
   .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; margin-top: 0.55rem; }
   .k {
-    display: block; background: var(--paper); border: 1px solid var(--mat-major);
-    border-radius: 6px; font-family: var(--mono); font-size: 0.95rem; text-align: center;
-    padding: 0.5rem 0; box-shadow: 0 2px 0 var(--mat-major);
+    display: block; background: #fffaf0; color: #1c4bd8; border: 1px solid #dcb46f;
+    border-radius: 6px; font-family: var(--mono); font-size: 0.95rem; font-weight: 600; text-align: center;
+    padding: 0.5rem 0; box-shadow: 0 2px 0 #c9912e;
     transition: background 160ms ease, border-color 160ms ease;
   }
-  .tool:hover .k.eml { background: var(--pen-soft); border-color: var(--pen); }
+  .k.eml { background: #2454e0; color: #fff; border-color: #193fb5; box-shadow: 0 2px 0 #17368f; }
+  .tool:hover .k.eml { background: #15201a; border-color: #15201a; box-shadow: 0 2px 0 #0a100d; }
 
-  /* the halftone QR, drawn from cells */
-  .mini.halftone { padding: 0.8rem; }
+  /* halftone QR: cream card with a coloured sunset printed into the dots */
+  .mini.halftone { padding: 0.8rem; background: #f6efdd; border-color: #d9c9a3; box-shadow: 0 2px 0 #cdbb92; }
+  .mini.halftone .brand { color: #5c4b2f; }
   .mini-qr {
-    display: block; width: 100%; height: auto; border: 1px solid var(--paper-edge);
-    border-radius: 4px; background: var(--paper); transition: border-color 160ms ease;
+    display: block; width: 100%; height: auto; border: 1px solid #e2d5b6;
+    border-radius: 4px; background: #f6efdd; transition: border-color 160ms ease;
   }
   .tool:hover .mini-qr { border-color: var(--pen); }
 
-  /* the chat device, drawn in CSS */
-  .bubbles { display: flex; flex-direction: column; gap: 0.4rem; min-height: 2.5rem; }
+  /* chat: pale blue panel with blue, coral and green messages */
+  .mini.chat { background: #e6edff; border-color: #b3c6f4; box-shadow: 0 2px 0 #a4b9ea; }
+  .mini.chat .brand { color: #3a4f86; }
+  .bubbles { display: flex; flex-direction: column; gap: 0.4rem; position: relative; }
   .b { display: block; height: 1.05rem; border-radius: 0.55rem; }
-  .b.dark { width: 72%; background: var(--ink); }
-  .b.light { width: 52%; background: var(--paper); border: 1px solid var(--mat-major); align-self: flex-end; }
-  .cursor { display: none; width: 0.55rem; height: 1rem; background: var(--pen); align-self: flex-end; }
+  .b.blue { width: 72%; background: #2454e0; }
+  .b.coral { width: 54%; background: #f2913f; align-self: flex-end; }
+  .b.green { width: 38%; background: #2f8f6b; }
+  .cursor { display: none; position: absolute; right: 0; bottom: -0.2rem; width: 0.55rem; height: 1rem; background: #2454e0; }
   .tool:hover .cursor { display: block; animation: blink 1s steps(2, start) infinite; }
   @keyframes blink { to { visibility: hidden; } }
 

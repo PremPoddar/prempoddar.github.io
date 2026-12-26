@@ -89,7 +89,8 @@ const path = Astro.url.pathname;
 
   /* Phones: collapse the links into a right-side drawer. */
   @media (max-width: 40rem) {
-    .topbar { flex-direction: row; align-items: center; gap: 0.55rem; padding-top: 0.9rem; padding-bottom: 0.6rem; padding-left: 1rem; padding-right: 43px; flex-wrap: nowrap; }
+    /* Above the backdrop (z-index 20), so the open drawer and its close button stay clickable. */
+    .topbar { flex-direction: row; align-items: center; gap: 0.55rem; padding-top: 0.9rem; padding-bottom: 0.6rem; padding-left: 1rem; padding-right: 43px; flex-wrap: nowrap; z-index: 30; }
     .burger { display: inline-flex; align-items: center; justify-content: center; }
     .backdrop {
       display: none;
@@ -101,7 +102,7 @@ const path = Astro.url.pathname;
     nav {
       position: fixed; top: 0; right: 0; bottom: 0;
       width: min(280px, 80vw);
-      padding: 1.2rem 0.8rem;
+      padding: 3.6rem 0.8rem 1.2rem;
       background: var(--paper); border-left: 1px solid var(--paper-edge);
       box-shadow: var(--lift-high);
       transform: translateX(100%);

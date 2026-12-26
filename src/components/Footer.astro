@@ -1,8 +1,13 @@
 ---
 import { site } from '../data/site';
+
+interface Props {
+  sheet?: boolean;
+}
+const { sheet = false } = Astro.props;
 ---
-<footer>
-  <p class="line">Want something built? Write to me at <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+<footer class:list={{ 'sheet-foot': sheet }}>
+  <p class="line"><span class="ask">Want something built?</span> <span class="write">Write to me at <a href={`mailto:${site.email}`}>{site.email}</a>.</span></p>
   <ul>
     <li><a href={site.links.github}>GitHub</a></li>
     <li><a href={site.links.linkedin}>LinkedIn</a></li>
@@ -17,4 +22,12 @@ import { site } from '../data/site';
   ul { display: flex; gap: 1.1rem; list-style: none; padding: 0; margin: 0; flex-wrap: wrap; }
   a { color: inherit; }
   .line a { color: var(--pen); }
+  @media (max-width: 40rem) {
+    footer { padding: 1.25rem 1rem 2.5rem; }
+    footer.sheet-foot { padding-left: calc(0.75rem + clamp(1.4rem, 5vw, 3.2rem)); padding-right: calc(0.75rem + clamp(1.4rem, 5vw, 3.2rem)); }
+    .write { display: block; }
+    .line { margin-bottom: 0.15rem; }
+    ul { gap: 0.1rem 0.35rem; margin-left: -0.5rem; }
+    ul a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.5rem; }
+  }
 </style>

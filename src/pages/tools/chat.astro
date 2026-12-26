@@ -63,6 +63,10 @@ const claims =
       <p class="status" data-status aria-live="polite" hidden></p>
       <div class="bar">
         <ul class="members" data-members></ul>
+        <div class="codebox">
+          <span class="codelabel" id="room-code-label">Room code</span>
+          <output class="codeout" data-code-out aria-labelledby="room-code-label"></output>
+        </div>
         <div class="bar-actions">
           <output class="linkout" data-link></output>
           <button type="button" class="ctl copy-link" data-copy-link title="Copy the room link">
@@ -143,7 +147,7 @@ const claims =
 
   .room { display: flex; flex-direction: column; gap: 0.6rem; }
   .bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem;
     background: var(--mat); border: 1px solid var(--mat-major); border-radius: 12px; padding: 0.5rem 0.8rem;
   }
   .members { list-style: none; display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; margin: 0; padding: 0; }
@@ -152,12 +156,24 @@ const claims =
     color: var(--muted); font-size: 0.66rem; border: 1px solid var(--paper-edge);
     border-radius: 3px; padding: 0 0.3rem; margin-left: 0.25rem;
   }
-  .bar-actions { display: flex; align-items: center; gap: 0.4rem; flex: none; }
+  .codebox {
+    display: flex; flex-direction: column; gap: 0.05rem; flex: none; max-width: 100%;
+    padding: 0.28rem 0.7rem 0.34rem; background: var(--paper); border: 1px solid var(--ink); border-radius: 10px;
+  }
+  .codelabel {
+    font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); line-height: 1.2;
+  }
+  .codeout {
+    font-family: var(--mono); font-size: 0.95rem; font-weight: 600; line-height: 1.25; color: var(--ink);
+    overflow-wrap: anywhere; user-select: all; -webkit-user-select: all;
+  }
+  .bar-actions { display: flex; align-items: center; gap: 0.4rem; flex: none; margin-left: auto; }
   .linkout {
     max-width: 14rem; font-family: var(--mono); font-size: var(--step--1); color: var(--muted);
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .bar .ctl { min-height: 44px; padding: 0.2rem 0.7rem; }
+  .bar .ctl { min-height: 44px; padding: 0.2rem 0.7rem; white-space: nowrap; }
   .bar .copy-link {
     flex-direction: row; align-items: center; justify-content: center; gap: 0.4rem;
     min-height: 44px; min-width: 7.7rem; padding: 0 0.95rem; border-radius: 999px;
@@ -329,10 +345,16 @@ const claims =
     padding: 1.5rem clamp(0.8rem, 2vw, 1.5rem) 1.5rem;
   }
 
+  /* Prefix with .room: this block can land before the base rules in the cascade. */
   @media (max-width: 640px) {
-    .bar { flex-wrap: wrap; }
-    .linkout { max-width: 10rem; }
-    .bubble, .codewrap { max-width: 100%; }
+    .room .bar { flex-direction: column; align-items: stretch; gap: 0.55rem; padding: 0.6rem; }
+    .room .members { min-height: 1.2rem; }
+    .room .codebox { width: 100%; padding: 0.45rem 0.7rem 0.5rem; }
+    .room .codeout { font-size: clamp(0.95rem, 4.4vw, 1.08rem); }
+    .room .bar-actions { margin-left: 0; gap: 0.4rem; }
+    .room .linkout { display: none; }
+    .room .bar .copy-link, .room .bar .leave { flex: 1 1 0; min-width: 0; padding: 0 0.5rem; }
+    .room .bubble, .room .codewrap { max-width: 100%; }
   }
   @media (prefers-reduced-motion: reduce) {
     .msgs { scroll-behavior: auto; }

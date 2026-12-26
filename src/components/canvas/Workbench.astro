@@ -235,10 +235,10 @@ function app(id: string): CollectionEntry<'apps'> {
     font-size: var(--step--1); white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center;
   }
   .pill a:hover, .pill a:focus-visible { background: rgb(255 255 255 / 0.14); }
-  /* Phones: the links wrap onto two rows so nothing is cut off and no sideways scroll. */
-  @media (max-width: 30rem) {
-    .pill { flex-wrap: wrap; justify-content: center; overflow-x: hidden; border-radius: 22px; row-gap: 0.1rem; }
-    .pill a { padding: 0.45rem 0.55rem; font-size: 0.8rem; }
+  /* Phones use the shared top bar menu instead of a bottom toolbar. */
+  @media (max-width: 40rem) {
+    .pill { display: none; }
+    .world { padding-bottom: 1.5rem; }
   }
 
   /* Strings */

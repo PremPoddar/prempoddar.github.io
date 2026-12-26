@@ -24,7 +24,7 @@ const { title, description, wide = false, full = false, ogImage, ogType, publish
   <main id="main" class:list={[full ? 'full' : 'sheet', { wide }]}>
     <slot />
   </main>
-  <Footer />
+  <Footer sheet={!full} />
 </Base>
 
 <style>
