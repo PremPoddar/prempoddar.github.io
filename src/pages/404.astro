@@ -15,6 +15,20 @@ import Page from '../layouts/Page.astro';
         try { s = decodeURIComponent(s); } catch (e) { /* leave it as is */ }
         return s.toLowerCase().replace(/[^a-z0-9]+/g, '');
       };
+      var ALIASES = {
+        'chat': '/tools/chat/',
+        'qr': '/tools/halftone-qr/',
+        'rqcode': '/tools/halftone-qr/',
+        'tools/qr': '/tools/halftone-qr/',
+        'tools/rqcode': '/tools/halftone-qr/',
+        'tools/halftone': '/tools/halftone-qr/',
+        'halftone': '/tools/halftone-qr/'
+      };
+      var key = parts.map(norm).join('/');
+      if (Object.prototype.hasOwnProperty.call(ALIASES, key)) {
+        location.replace(ALIASES[key] + location.search + location.hash);
+        return;
+      }
       var first = norm(parts[0]);
       for (var i = 0; i < APPS.length; i++) {
         if (norm(APPS[i]) !== first) continue;

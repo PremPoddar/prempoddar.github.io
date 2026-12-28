@@ -6,7 +6,7 @@ import { webApplicationSchema } from '../../lib/seo';
 const canonical = 'https://prempoddar.is-a.dev/tools/two-button-calculator/';
 const palette = ['×', '÷', '^', '√', 'π', 'e', 'i', '(', ')', 'sin(', 'cos(', 'tan(', 'asin(', 'acos(', 'atan(', 'sinh(', 'cosh(', 'tanh(', 'ln(', 'log(', 'exp('];
 ---
-<Page title="Two-Button Scientific Calculator - press the Numberphile machine" description="A working two-button calculator, EML(x, y) = e^x - ln y, straight from Numberphile. Type any expression and watch it compile into button presses, or press the buttons yourself." absolute>
+<Page title="Two-Button Scientific Calculator - press the Numberphile machine" description="A working two-button calculator, EML(x, y) = e^x - ln y, straight from Numberphile. Type any expression and watch it compile into button presses, or press the buttons yourself." tool absolute>
   <JsonLd data={[webApplicationSchema(
     { name: 'Two-Button Scientific Calculator', description: 'A scientific calculator that runs on only two buttons: 1 and EML(x, y) = e^x - ln y. Also includes the four-button machine (1, -, exp, ln) from the same video.' },
     canonical,
@@ -225,6 +225,18 @@ const palette = ['×', '÷', '^', '√', 'π', 'e', 'i', '(', ')', 'sin(', 'cos(
   .ids { columns: 2 16rem; padding-left: 1.2rem; }
   .ids li { margin-bottom: 0.3rem; }
   .small { font-size: var(--step--1); }
+
+  /* Wide screens: the machine and the expression converter share a row. */
+  @media (min-width: 64rem) {
+    main.sheet {
+      display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+      column-gap: clamp(2rem, 4vw, 3.5rem); align-items: start;
+    }
+    main.sheet > .intro, main.sheet > .note, main.sheet > .foot { grid-column: 1 / -1; }
+    main.sheet > .foot { max-width: 68ch; }
+    .calc { margin-top: 0; }
+    .convert { margin-top: 0; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .tape { scroll-behavior: auto; }

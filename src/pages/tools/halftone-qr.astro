@@ -13,7 +13,7 @@ const presets = [
   { name: 'Plum', ink: '#4a1d5e', paper: '#faf1fb' },
 ];
 ---
-<Page title="Halftone QR Codes - put a photo inside a scannable code" description="Turn a photo into a halftone QR code in your browser. Pick an image, choose the ink, tune the dots, and download a PNG or SVG. Nothing is uploaded." wide absolute>
+<Page title="Halftone QR Codes - put a photo inside a scannable code" description="Turn a photo into a halftone QR code in your browser. Pick an image, choose the ink, tune the dots, and download a PNG or SVG. Nothing is uploaded." tool absolute>
   <JsonLd data={[webApplicationSchema(
     { name: 'Halftone QR Codes', description: 'A browser tool that prints a photo into the dots of a scannable QR code. Supports colour themes, dithering, image framing, error correction and PNG or SVG export.' },
     canonical,
@@ -393,6 +393,13 @@ const presets = [
   .prose p { color: var(--muted); }
   .prose .small { font-size: var(--step--1); }
 
+  /* Wide screens: larger preview column and two balanced columns of controls. */
+  @media (min-width: 76rem) {
+    .studio { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
+    .controls { display: block; columns: 2; column-gap: 0.8rem; }
+    .controls .group { break-inside: avoid; margin: 0 0 0.8rem; }
+    .controls .group:last-child { margin-bottom: 0; }
+  }
   @media (max-width: 56rem) {
     .studio { grid-template-columns: 1fr; }
     .frame-row { grid-template-columns: 8rem minmax(0, 1fr); }

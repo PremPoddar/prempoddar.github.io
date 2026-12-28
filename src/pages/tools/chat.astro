@@ -8,7 +8,7 @@ const canonical = 'https://prempoddar.is-a.dev/tools/chat/';
 const claims =
   'Close the tab and everything is gone. Messages, photos and files travel directly between devices, encrypted. Nothing is stored anywhere, by us or anyone.';
 ---
-<Page title="No-trace chat - Prem Poddar" description="A chat room that keeps nothing: close the tab and every message, photo and file is gone. Messages travel directly between devices, encrypted, and nothing is stored anywhere, by us or anyone." absolute>
+<Page title="No-trace chat - Prem Poddar" description="A chat room that keeps nothing: close the tab and every message, photo and file is gone. Messages travel directly between devices, encrypted, and nothing is stored anywhere, by us or anyone." tool absolute>
   <JsonLd data={[webApplicationSchema(
     { name: 'No-trace chat', description: claims },
     canonical,
@@ -339,10 +339,22 @@ const claims =
 <style is:global>
   /* Chat room wants the near-full-width sheet while it is open, with as
      little chrome above the panel as possible. */
-  body[data-chat-view='room'] main.sheet {
+  body[data-chat-view='room'] main.sheet.tool {
     max-width: 74rem;
+    width: auto;
     margin: 0 auto;
     padding: 1.5rem clamp(0.8rem, 2vw, 1.5rem) 1.5rem;
+  }
+
+  /* Landing on wide screens: the form and the rules share one row. */
+  @media (min-width: 64rem) {
+    body:not([data-chat-view='room']) main.sheet {
+      display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+      column-gap: clamp(2rem, 4vw, 3.5rem); align-items: start;
+    }
+    body:not([data-chat-view='room']) main.sheet > .intro { grid-column: 1 / -1; }
+    body:not([data-chat-view='room']) .chatwrap { margin-top: 0; }
+    body:not([data-chat-view='room']) .how { margin-top: 0; max-width: none; }
   }
 
   /* Prefix with .room: this block can land before the base rules in the cascade. */
